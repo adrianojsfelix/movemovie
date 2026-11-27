@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {PROJETOS, listarAssets} from './comum.mjs';
-import {estiloGemini} from '../src/brand/theme.ts';
+import {montarPromptImagem} from '../src/brand/prompts.ts';
 
 /** Assets que ainda precisam ser gerados (ou todos, com refazer). */
 export function assetsPendentes(roteiro, {apenas, refazer} = {}) {
@@ -17,10 +17,7 @@ export function assetsPendentes(roteiro, {apenas, refazer} = {}) {
 }
 
 export function montarPrompt({asset, modo, tipo}) {
-  const estilo = modo === 'documental' ? estiloGemini.documental : estiloGemini.ilustrado;
-  // Objetos ao lado do personagem precisam vir isolados, sem cenário, para "colar" no papel.
-  const isolado = tipo === 'personagem' ? 'single isolated object, plain flat off-white background, no scenery, ' : '';
-  return `${asset.prompt}. ${isolado}${estilo}`;
+  return montarPromptImagem({prompt: asset.prompt, modo, tipo});
 }
 
 export async function gerarAsset(projeto, item) {

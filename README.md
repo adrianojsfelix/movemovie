@@ -53,6 +53,21 @@ npm run app        # abre em http://localhost:3333
 
 O servidor roda só no seu computador (127.0.0.1) e usa as chaves do seu `.env`.
 
+### Sem chaves (modo manual, sem custo extra)
+
+Nenhuma chave é obrigatória. Sem elas, a plataforma vira uma mesa de produção para as ferramentas
+que você já usa:
+
+| Etapa | Sem chave |
+|---|---|
+| Roteiro | "Novo vídeo" → **Claude no claude.ai**: copie o pedido pronto, cole no claude.ai, cole a resposta de volta. A barra "Peça ao Claude" funciona igual. |
+| Imagens | Botão **Assets** abre a lista: copie o prompt (já com o estilo do canal) para o app do Gemini, ou abra a busca no Pexels; arraste o arquivo baixado para o quadro. |
+| Sincronia | Na gravação, aperte **→ ou espaço** ao começar cada cena. Gravou em outro app? Envie o áudio e marque as cenas ouvindo. |
+| Render e publicação | Funcionam sem chave nenhuma. |
+
+Com o Claude Code aberto nesta pasta, também dá para pedir o roteiro direto ("escreve o roteiro sobre X"):
+a skill `roteiro` grava o `roteiro.json` e ele aparece na plataforma.
+
 ## Pela linha de comando / Claude Code
 
 Abra o Claude Code nesta pasta e diga **"vamos produzir um vídeo sobre …"**

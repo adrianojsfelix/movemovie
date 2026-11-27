@@ -11,9 +11,9 @@ import path from 'node:path';
 import express from 'express';
 import {RAIZ, PROJETOS, carregarEnv, lerRoteiro, salvarRoteiro, listarProjetos, slugificar} from '../nucleo/comum.mjs';
 import {assetsPendentes, gerarAsset, salvarUpload} from '../nucleo/assets.mjs';
-import {arquivoNarracao, sincronizarProjeto, EXTENSOES_AUDIO} from '../nucleo/sincronizacao.mjs';
+import {aplicarMarcas, arquivoNarracao, sincronizarProjeto, EXTENSOES_AUDIO} from '../nucleo/sincronizacao.mjs';
 import {renderizar, SAIDA} from '../nucleo/render.mjs';
-import {gerarRoteiro, editarRoteiro, claudeConfigurado} from '../nucleo/claude.mjs';
+import {gerarRoteiro, editarRoteiro, claudeConfigurado, promptManualNovo, promptManualEdicao, importarResposta} from '../nucleo/claude.mjs';
 import {roteiro as schemaRoteiro} from '../src/schema/roteiro.ts';
 import {criarTarefa, tarefa, tarefas} from './tarefas.mjs';
 
@@ -43,7 +43,8 @@ app.get('/api/config', (_req, res) => {
 app.get('/api/projetos', (_req, res) => res.json(listarProjetos()));
 
 app.post('/api/projetos', (req, res) => {
-  const {tema, duracaoMin = 8, notas = '', comClaude = true} = req.body ?? {};
+  const {tema, duracaoMin = 8, notas = '', modo = 'claude'} = req.body ?? {};
+  const comClaude = modo === 'claude';
   if (!tema?.trim()) return erroJson(res, new Error('Informe o tema do vídeo'));
   let slug = slugificar(tema);
   for (let i = 2; fs.existsSync(path.join(PROJETOS, slug)); i++) slug = `${slugificar(tema)}-${i}`;
@@ -67,6 +68,7 @@ app.post('/api/projetos', (req, res) => {
     ],
   };
   salvarRoteiro(path.join(pasta, 'roteiro.json'), rascunho);
+  if (modo === 'manual') return res.json({slug, prompt: promptManualNovo({tema, duracaoMin: Number(duracaoMin), notas, slug})});
   if (!comClaude) return res.json({slug});
   if (!claudeConfigurado()) return erroJson(res, new Error('Defina ANTHROPIC_API_KEY no .env para o Claude escrever roteiros'));
 
@@ -119,6 +121,23 @@ app.post('/api/projetos/:projeto/claude', exigirProjeto, (req, res) => {
     return {resumo};
   });
   res.json({tarefa: t.id});
+});
+
+// Modo manual: pedido pronto para colar no claude.ai, e importação da resposta
+app.post('/api/projetos/:projeto/prompt-manual', exigirProjeto, (req, res) => {
+  const {roteiro} = lerRoteiro(req.params.projeto);
+  const {instrucao, cenaSelecionada, tema, duracaoMin, notas} = req.body ?? {};
+  if (tema) return res.json({prompt: promptManualNovo({tema, duracaoMin, notas, slug: req.params.projeto})});
+  if (!instrucao?.trim()) return erroJson(res, new Error('Escreva o que o Claude deve mudar'));
+  res.json({prompt: promptManualEdicao(roteiro, instrucao, cenaSelecionada)});
+});
+
+app.post('/api/projetos/:projeto/importar', exigirProjeto, (req, res) => {
+  const {arq, roteiro} = lerRoteiro(req.params.projeto);
+  const r = importarResposta(roteiro, String(req.body?.texto ?? ''));
+  if (!r.ok) return res.status(422).json({erro: 'A resposta não passou na validação', detalhes: r.erro.split('\n'), correcao: r.correcao});
+  salvarRoteiro(arq, r.roteiro);
+  res.json({ok: true, cenas: r.roteiro.cenas.length});
 });
 
 // ───────────── Assets ─────────────
@@ -196,6 +215,16 @@ app.post(
     res.json({arquivo: nome});
   },
 );
+
+/** Sincronização por marcas (sem transcrição): {marcas: [segundos de início de cada cena], duracao} */
+app.post('/api/projetos/:projeto/marcas', exigirProjeto, (req, res) => {
+  try {
+    const {marcadas} = aplicarMarcas(req.params.projeto, req.body?.marcas, Number(req.body?.duracao));
+    res.json({ok: true, marcadas});
+  } catch (e) {
+    erroJson(res, e);
+  }
+});
 
 app.post('/api/projetos/:projeto/sincronizar', exigirProjeto, (req, res) => {
   const projeto = req.params.projeto;

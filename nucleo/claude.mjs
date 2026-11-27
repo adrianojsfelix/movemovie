@@ -15,7 +15,7 @@ const MODELO = process.env.CLAUDE_MODEL || 'claude-opus-5-5';
 const MAX_REPAROS = 2;
 const MAX_CONTINUACOES = 6;
 
-function promptSistema() {
+function promptSistema({manual = false} = {}) {
   const skill = fs
     .readFileSync(path.join(RAIZ, '.claude/skills/roteiro/SKILL.md'), 'utf8')
     .replace(/^---[\s\S]*?---\s*/, '');
@@ -26,7 +26,11 @@ ${skill}
 
 ## Contexto da plataforma
 - Você não roda comandos: a plataforma valida o roteiro, gera storyboard e assets. Ignore as instruções da skill sobre rodar npm.
-- Use a ferramenta de busca na web para checar fatos, números e manchetes. Só use dados que encontrou, com o link em metadados.fontes.
+${
+  manual
+    ? '- Se você tiver busca na web, use-a para checar fatos, números e manchetes. Se não tiver, NÃO invente: escreva "(VERIFICAR)" no fim da narração de cada cena com dado que o criador precisa confirmar, e não use card_manchete sem link real.'
+    : '- Use a ferramenta de busca na web para checar fatos, números e manchetes.'
+} Só use dados com o link em metadados.fontes.
 - Responda com uma frase curta sobre o que fez e, em seguida, o roteiro COMPLETO em um único bloco \`\`\`json.
 - Nunca inclua os campos "tempo" e "palavras" (a plataforma preenche a partir da narração).
 
@@ -117,10 +121,8 @@ function extrairRoteiro(texto, slug) {
   return {ok: true, roteiro: json};
 }
 
-/** Escreve um roteiro novo a partir de um tema. */
-export async function gerarRoteiro({tema, duracaoMin = 8, notas = '', slug}, {log = () => {}} = {}) {
-  log('Claude está pesquisando o tema…');
-  const pedido = `Escreva o roteiro de um vídeo novo.
+function pedidoNovo({tema, duracaoMin = 8, notas = '', slug}) {
+  return `Escreva o roteiro de um vídeo novo.
 
 Tema: ${tema}
 Duração alvo: ${duracaoMin} minutos (~${Math.round(duracaoMin * 150)} palavras de narração)
@@ -128,35 +130,72 @@ Slug do projeto: ${slug}
 ${notas ? `Notas do criador: ${notas}` : ''}
 
 Pesquise primeiro, depois escreva o roteiro completo seguindo a skill.`;
-  return conversar(pedido, {log, slug, buscas: 8});
 }
 
-/** Aplica uma instrução do usuário a um roteiro existente, preservando a sincronização das cenas intactas. */
-export async function editarRoteiro(roteiro, instrucao, {log = () => {}, cenaSelecionada} = {}) {
-  // Tira os dados de sincronização (grandes e irrelevantes para o Claude) e os devolve depois.
-  const sinc = new Map(roteiro.cenas.map((c) => [c.id, {tempo: c.tempo, palavras: c.palavras, narracao: c.narracao}]));
-  const enxuto = {...roteiro, cenas: roteiro.cenas.map(({tempo, palavras, ...c}) => c)};
-  log('Claude está editando o roteiro…');
-  const pedido = `Roteiro atual:
+/** Roteiro sem os dados de sincronização (grandes e irrelevantes para o Claude). */
+const semSincronia = (roteiro) => ({...roteiro, cenas: roteiro.cenas.map(({tempo, palavras, ...c}) => c)});
+
+function pedidoEdicao(roteiro, instrucao, cenaSelecionada) {
+  return `Roteiro atual:
 \`\`\`json
-${JSON.stringify(enxuto, null, 1)}
+${JSON.stringify(semSincronia(roteiro), null, 1)}
 \`\`\`
 ${cenaSelecionada ? `\nCena selecionada no editor: ${cenaSelecionada}\n` : ''}
 Pedido do criador: ${instrucao}
 
 Mantenha os ids das cenas que não mudarem. Devolva o roteiro completo.`;
-  const {roteiro: novo, resumo} = await conversar(pedido, {log, slug: roteiro.projeto, buscas: 3});
+}
 
+/** Devolve tempo/palavras às cenas cuja narração não mudou, e mantém narração/música. */
+function restaurarSincronia(antigo, novo) {
+  const sinc = new Map(antigo.cenas.map((c) => [c.id, c]));
   for (const c of novo.cenas) {
-    const antigo = sinc.get(c.id);
-    if (antigo?.tempo && antigo.narracao === c.narracao) {
-      c.tempo = antigo.tempo;
-      c.palavras = antigo.palavras;
+    const a = sinc.get(c.id);
+    if (a?.tempo && a.narracao === c.narracao) {
+      c.tempo = a.tempo;
+      if (a.palavras) c.palavras = a.palavras;
     }
   }
-  if (roteiro.narracao) novo.narracao = roteiro.narracao;
-  if (roteiro.musica) novo.musica = roteiro.musica;
-  return {roteiro: novo, resumo};
+  if (antigo.narracao) novo.narracao = antigo.narracao;
+  if (antigo.musica) novo.musica = antigo.musica;
+  return novo;
+}
+
+// ───────────── Modo manual (sem API): copiar para o claude.ai e colar a resposta ─────────────
+
+const montarManual = (pedido) => `${promptSistema({manual: true})}
+
+---
+
+${pedido}`;
+
+export const promptManualNovo = (dados) => montarManual(pedidoNovo(dados));
+export const promptManualEdicao = (roteiro, instrucao, cenaSelecionada) => montarManual(pedidoEdicao(roteiro, instrucao, cenaSelecionada));
+
+/**
+ * Importa a resposta colada do claude.ai (texto com bloco json ou o JSON puro).
+ * Mantém a sincronização das cenas que não mudaram.
+ */
+export function importarResposta(roteiroAtual, texto) {
+  const r = extrairRoteiro(texto, roteiroAtual.projeto);
+  if (!r.ok) {
+    const correcao = `O roteiro não passou na validação da plataforma:\n${r.erro}\n\nCorrija e devolva o roteiro COMPLETO em um único bloco \`\`\`json.`;
+    return {ok: false, erro: r.erro, correcao};
+  }
+  return {ok: true, roteiro: restaurarSincronia(roteiroAtual, r.roteiro)};
+}
+
+/** Escreve um roteiro novo a partir de um tema. */
+export async function gerarRoteiro(dados, {log = () => {}} = {}) {
+  log('Claude está pesquisando o tema…');
+  return conversar(pedidoNovo(dados), {log, slug: dados.slug, buscas: 8});
+}
+
+/** Aplica uma instrução do usuário a um roteiro existente, preservando a sincronização das cenas intactas. */
+export async function editarRoteiro(roteiro, instrucao, {log = () => {}, cenaSelecionada} = {}) {
+  log('Claude está editando o roteiro…');
+  const {roteiro: novo, resumo} = await conversar(pedidoEdicao(roteiro, instrucao, cenaSelecionada), {log, slug: roteiro.projeto, buscas: 3});
+  return {roteiro: restaurarSincronia(roteiro, novo), resumo};
 }
 
 export const claudeConfigurado = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);

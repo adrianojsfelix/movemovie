@@ -2,6 +2,7 @@ import React, {useRef} from 'react';
 import type {Asset, Cena, Roteiro, Visual} from '../../src/schema/roteiro';
 import {urlArquivo, type Config} from '../api';
 import {TIPOS_VISUAL, novoAsset, visualPadrao} from '../modelos';
+import {AcoesManuais} from './CentralAssets';
 
 type Props = {
   slug: string;
@@ -299,8 +300,9 @@ const SeletorCor: React.FC<{valor?: (typeof CORES)[number]; onMudar: (c: (typeof
 /** Cartão de um asset: miniatura, origem, prompt/busca e ações (gerar, refazer, enviar arquivo). */
 const EditorAsset: React.FC<
   Props & {rotulo: string; asset: Asset; video?: boolean; onAsset: (a: Asset) => void; onRemover?: () => void}
-> = ({slug, config, gerandoAssets, rotulo, asset, video, onAsset, onRemover, onGerarAsset, onEnviarAsset}) => {
+> = ({slug, cena, config, gerandoAssets, rotulo, asset, video, onAsset, onRemover, onGerarAsset, onEnviarAsset}) => {
   const inputArquivo = useRef<HTMLInputElement>(null);
+  const [arrastando, setArrastando] = React.useState(false);
   const url = asset.arquivo ? `${urlArquivo(slug, asset.arquivo)}?v=${encodeURIComponent(asset.credito ?? '')}${asset.arquivo}` : null;
   const ehVideo = asset.arquivo ? /\.(mp4|webm|mov)$/i.test(asset.arquivo) : video;
   const chaveOk = asset.fonte === 'gemini' ? config?.gemini : asset.fonte === 'pexels' ? config?.pexels : false;
@@ -316,8 +318,24 @@ const EditorAsset: React.FC<
           </button>
         ) : null}
       </h3>
-      <div className="miniatura">
-        {url ? ehVideo ? <video src={url} muted loop autoPlay playsInline /> : <img src={url} alt={asset.prompt ?? asset.busca ?? asset.id} /> : <span>Ainda não gerado</span>}
+      <div
+        className="miniatura"
+        style={{outline: arrastando ? '2px dashed var(--laranja)' : undefined, cursor: 'pointer'}}
+        title="Arraste uma imagem/vídeo aqui ou clique para escolher"
+        onClick={() => inputArquivo.current?.click()}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setArrastando(true);
+        }}
+        onDragLeave={() => setArrastando(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setArrastando(false);
+          const f = e.dataTransfer.files[0];
+          if (f) onEnviarAsset(asset.id, f);
+        }}
+      >
+        {url ? ehVideo ? <video src={url} muted loop autoPlay playsInline /> : <img src={url} alt={asset.prompt ?? asset.busca ?? asset.id} /> : <span>Ainda não gerado · arraste o arquivo aqui</span>}
       </div>
       <label className="campo">
         <span>Origem</span>
@@ -337,13 +355,17 @@ const EditorAsset: React.FC<
         <span>{asset.fonte === 'pexels' ? 'Busca (em inglês)' : asset.fonte === 'gemini' ? 'O que gerar (em inglês, sem estilo)' : 'Descrição'}</span>
         <textarea rows={3} value={asset[campoTexto] ?? ''} onChange={(e) => onAsset({...asset, [campoTexto]: e.target.value})} />
       </label>
-      {asset.fonte === 'gemini' ? <p className="dica" style={{marginTop: -6}}>O estilo do canal é adicionado automaticamente ao prompt.</p> : null}
+      {asset.fonte === 'gemini' && chaveOk ? <p className="dica" style={{marginTop: -6}}>O estilo do canal é adicionado automaticamente ao prompt.</p> : null}
+      {!chaveOk && asset.fonte !== 'arquivo' && (asset[campoTexto] ?? '').trim() ? (
+        <div style={{marginBottom: 8}}>
+          <AcoesManuais asset={asset} modo={cena.modo} tipo={cena.visual.tipo} />
+        </div>
+      ) : null}
       <div className="linha" style={{flexWrap: 'wrap'}}>
-        {asset.fonte !== 'arquivo' ? (
+        {asset.fonte !== 'arquivo' && chaveOk ? (
           <button
             className="btn pequeno primario"
-            disabled={!chaveOk || gerandoAssets || !(asset[campoTexto] ?? '').trim()}
-            title={chaveOk ? '' : `Configure ${asset.fonte === 'gemini' ? 'GEMINI_API_KEY' : 'PEXELS_API_KEY'} no .env`}
+            disabled={gerandoAssets || !(asset[campoTexto] ?? '').trim()}
             onClick={() => onGerarAsset(asset.id)}
           >
             {gerandoAssets ? 'Gerando…' : asset.arquivo ? 'Refazer' : asset.fonte === 'gemini' ? 'Gerar' : 'Buscar'}

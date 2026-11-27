@@ -13,6 +13,8 @@ import {Gravador} from './Gravador';
 import {RenderModal} from './RenderModal';
 import {Publicar} from './Publicar';
 import {Modal, Progresso} from './Modal';
+import {ClaudeManual} from './ClaudeManual';
+import {CentralAssets} from './CentralAssets';
 
 type EstadoSalvar = 'salvo' | 'pendente' | 'salvando' | 'invalido' | 'erro';
 const NOMES_TAREFA: Record<Tarefa['tipo'], string> = {
@@ -27,9 +29,10 @@ export const Editor: React.FC<{
   slug: string;
   config: Config | null;
   tarefaInicial: string | null;
+  promptInicial: string | null;
   onMudouLista: () => void;
   onApagado: () => void;
-}> = ({slug, config, tarefaInicial, onMudouLista, onApagado}) => {
+}> = ({slug, config, tarefaInicial, promptInicial, onMudouLista, onApagado}) => {
   const avisar = useAvisar();
   const [dados, setDados] = useState<DadosProjeto | null>(null);
   const [selecionada, setSelecionada] = useState<string | null>(null);
@@ -37,7 +40,10 @@ export const Editor: React.FC<{
   const [errosValidacao, setErrosValidacao] = useState<string[]>([]);
   const [tarefas, setTarefas] = useState<Partial<Record<Tarefa['tipo'], Tarefa>>>({});
   const [frame, setFrame] = useState(0);
-  const [modal, setModal] = useState<null | 'gravar' | 'render' | 'publicar' | 'log'>(null);
+  const [modal, setModal] = useState<null | 'gravar' | 'marcar' | 'render' | 'publicar' | 'log' | 'assets'>(null);
+  const [manual, setManual] = useState<{titulo: string; prompt: string} | null>(
+    promptInicial ? {titulo: 'Escrever o roteiro no claude.ai', prompt: promptInicial} : null,
+  );
   const [pedido, setPedido] = useState('');
   const playerRef = useRef<PlayerRef>(null);
   const timerSalvar = useRef<ReturnType<typeof setTimeout>>();
@@ -185,12 +191,26 @@ export const Editor: React.FC<{
     erro: 'Erro ao salvar',
   };
 
+  const apiClaude = Boolean(config?.claude);
   const pedirClaude = async () => {
     const texto = pedido.trim();
     if (!texto) return;
+    if (!apiClaude) {
+      // Sem chave: monta o pedido para colar no claude.ai
+      try {
+        await descarregar();
+        const {prompt} = await api.promptManual(slug, texto, selecionada ?? undefined);
+        setManual({titulo: 'Pedir ao Claude (claude.ai)', prompt});
+        setPedido('');
+      } catch (e) {
+        avisar((e as Error).message, true);
+      }
+      return;
+    }
     setPedido('');
     await iniciar(() => api.pedirClaude(slug, texto, selecionada ?? undefined));
   };
+  const geracaoAutomatica = Boolean(config?.gemini || config?.pexels);
 
   return (
     <div className="editor">
@@ -204,9 +224,9 @@ export const Editor: React.FC<{
           </span>
           <button
             className={`etapa ${rodando('assets') ? 'rodando' : ''}`}
-            title="Gerar no Gemini / buscar no Pexels todos os assets pendentes"
+            title={geracaoAutomatica ? 'Gerar no Gemini / buscar no Pexels todos os assets pendentes' : 'Lista de imagens: copiar prompts e enviar arquivos'}
             disabled={rodando('assets')}
-            onClick={() => iniciar(() => api.gerarAssets(slug))}
+            onClick={() => (geracaoAutomatica ? iniciar(() => api.gerarAssets(slug)) : setModal('assets'))}
           >
             <span className={`ponto ${est.assetsProntos === est.assetsTotal ? 'ok' : 'meio'}`} />
             <span className="rotulo">Assets</span> {est.assetsProntos}/{est.assetsTotal}
@@ -219,8 +239,8 @@ export const Editor: React.FC<{
           <button
             className={`etapa ${rodando('sincronizar') ? 'rodando' : ''}`}
             disabled={!dados.narracao || rodando('sincronizar')}
-            onClick={() => iniciar(() => api.sincronizar(slug))}
-            title="Ajustar cada cena ao tempo da sua narração"
+            onClick={() => (config?.transcricao ? iniciar(() => api.sincronizar(slug)) : setModal('marcar'))}
+            title={config?.transcricao ? 'Ajustar cada cena ao tempo da sua narração' : 'Marcar onde cada cena começa ouvindo a narração'}
           >
             <span className={`ponto ${est.sincronizado ? 'ok' : ''}`} />
             <span className="rotulo">Sincronia</span> {est.sincronizado ? 'ok' : 'pendente'}
@@ -338,16 +358,12 @@ export const Editor: React.FC<{
           className="entrada"
           value={pedido}
           onChange={(e) => setPedido(e.target.value)}
-          disabled={!config?.claude || Boolean(tClaude) || Boolean(tRoteiro)}
-          placeholder={
-            config?.claude
-              ? `Peça ao Claude: "deixa o gancho mais forte", "divide a cena ${selecionada ?? 'c03'} em duas", "adiciona um capítulo sobre…"`
-              : 'Configure ANTHROPIC_API_KEY no .env para editar com o Claude'
-          }
+          disabled={Boolean(tClaude) || Boolean(tRoteiro)}
+          placeholder={`Peça ao Claude${apiClaude ? '' : ' (monta o pedido para o claude.ai)'}: "deixa o gancho mais forte", "divide a cena ${selecionada ?? 'c03'} em duas"…`}
         />
         {tClaude ? <span className="status">{tClaude.log.at(-1)?.m ?? 'Pensando…'}</span> : null}
-        <button className="btn" type="submit" disabled={!pedido.trim() || Boolean(tClaude) || !config?.claude}>
-          Enviar
+        <button className="btn" type="submit" disabled={!pedido.trim() || Boolean(tClaude)}>
+          {apiClaude ? 'Enviar' : 'Montar pedido'}
         </button>
       </form>
 
@@ -361,17 +377,17 @@ export const Editor: React.FC<{
         onBuscar={(f) => playerRef.current?.seekTo(f)}
       />
 
-      {modal === 'gravar' ? (
+      {modal === 'gravar' || modal === 'marcar' ? (
         <Gravador
           slug={slug}
+          narracaoAtual={modal === 'marcar' && dados.narracao ? `/arquivos/${slug}/${dados.narracao}` : null}
           roteiro={roteiro}
-          podeSincronizar={config?.transcricao ?? false}
+          podeTranscrever={config?.transcricao ?? false}
           onFechar={() => setModal(null)}
-          onEnviado={async (sincronizar) => {
+          onEnviado={async (transcrever) => {
             setModal(null);
             await carregar();
-            if (sincronizar) iniciar(() => api.sincronizar(slug));
-            else avisar('Narração salva. Configure GROQ_API_KEY para sincronizar as cenas com a sua voz.');
+            if (transcrever) iniciar(() => api.sincronizar(slug));
           }}
         />
       ) : null}
@@ -383,6 +399,35 @@ export const Editor: React.FC<{
           temNarracao={Boolean(dados.narracao)}
           onIniciar={(q) => iniciar(() => api.renderizar(slug, q))}
           onFechar={() => setModal(null)}
+        />
+      ) : null}
+      {manual ? (
+        <ClaudeManual
+          slug={slug}
+          titulo={manual.titulo}
+          prompt={manual.prompt}
+          onFechar={() => setManual(null)}
+          onImportado={async () => {
+            setManual(null);
+            await carregar();
+            onMudouLista();
+          }}
+        />
+      ) : null}
+      {modal === 'assets' ? (
+        <CentralAssets
+          slug={slug}
+          roteiro={roteiro}
+          onFechar={() => setModal(null)}
+          onIr={(id) => {
+            setModal(null);
+            irPara(id);
+          }}
+          onEnviar={async (id, arquivo) => {
+            await descarregar();
+            await api.enviarAsset(slug, id, arquivo);
+            await carregar();
+          }}
         />
       ) : null}
       {modal === 'publicar' ? <Publicar roteiro={roteiro} onFechar={() => setModal(null)} /> : null}

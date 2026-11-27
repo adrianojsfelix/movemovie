@@ -12,6 +12,7 @@ export const App: React.FC = () => {
   const [slug, setSlug] = useState(slugDaUrl);
   const [novo, setNovo] = useState(false);
   const [tarefaInicial, setTarefaInicial] = useState<string | null>(null);
+  const [promptInicial, setPromptInicial] = useState<string | null>(null);
 
   const recarregar = useCallback(() => {
     api.projetos().then(setProjetos).catch(() => {});
@@ -78,6 +79,7 @@ export const App: React.FC = () => {
             slug={slug}
             config={config}
             tarefaInicial={tarefaInicial}
+            promptInicial={promptInicial}
             onMudouLista={recarregar}
             onApagado={() => {
               location.hash = '';
@@ -88,7 +90,7 @@ export const App: React.FC = () => {
           <div className="vazio">
             <div>
               <h2>Qual é o próximo vídeo?</h2>
-              <p>Dê um tema e o Claude pesquisa, escreve o roteiro e já diz o que aparece em cada cena.</p>
+              <p>Dê um tema e o Claude escreve o roteiro já dizendo o que aparece em cada cena.</p>
               <button className="btn primario" onClick={() => setNovo(true)} style={{marginTop: 12}}>
                 + Novo vídeo
               </button>
@@ -101,9 +103,10 @@ export const App: React.FC = () => {
         <NovoProjeto
           claudeDisponivel={config?.claude ?? false}
           onFechar={() => setNovo(false)}
-          onCriado={(s, tarefa) => {
+          onCriado={(s, tarefa, prompt) => {
             setNovo(false);
             setTarefaInicial(tarefa ?? null);
+            setPromptInicial(prompt ?? null);
             recarregar();
             abrir(s);
           }}

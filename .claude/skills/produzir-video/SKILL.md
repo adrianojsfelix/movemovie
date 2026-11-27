@@ -19,6 +19,9 @@ para saber onde parou, e diga ao usuário em uma linha qual é a próxima etapa.
    aproximado; depois `npm run assets -- <projeto>`. Requer `GEMINI_API_KEY` / `PEXELS_API_KEY` no `.env`.
    Revise as imagens geradas; para refazer uma: `npm run assets -- <projeto> --apenas <id> --refazer`
    (ajuste o `prompt` antes).
+Sem chaves de API, o usuário faz as etapas 4 e 6 pela plataforma (`npm run app`): copia os prompts
+do Gemini na central de assets e marca as cenas com → durante a gravação.
+
 5. **Gravação** — `npm run teleprompter -- <projeto>`; o usuário abre `out/<projeto>-teleprompter.html`,
    grava e salva `narracao.webm` em `projetos/<projeto>/`. Pode também gravar em outro app (wav/mp3/m4a).
 6. **Sincronização** — `npm run sincronizar -- <projeto>`. Requer `GROQ_API_KEY` ou `OPENAI_API_KEY`.

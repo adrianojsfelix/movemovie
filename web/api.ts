@@ -14,10 +14,13 @@ export type Tarefa = {
 };
 export type DadosProjeto = {roteiro: Roteiro; narracao: string | null; video: {url: string; data: number} | null};
 
+export type ModoRoteiro = 'claude' | 'manual' | 'branco';
+
 export class ErroApi extends Error {
   constructor(
     message: string,
     public detalhes: string[] = [],
+    public correcao?: string,
   ) {
     super(message);
   }
@@ -26,7 +29,7 @@ export class ErroApi extends Error {
 async function chamar<T>(url: string, init?: RequestInit): Promise<T> {
   const r = await fetch(url, init);
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new ErroApi(j.erro ?? `Erro ${r.status}`, j.detalhes);
+  if (!r.ok) throw new ErroApi(j.erro ?? `Erro ${r.status}`, j.detalhes, j.correcao);
   return j as T;
 }
 const json = (body: unknown): RequestInit => ({method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
@@ -34,8 +37,13 @@ const json = (body: unknown): RequestInit => ({method: 'POST', headers: {'Conten
 export const api = {
   config: () => chamar<Config>('/api/config'),
   projetos: () => chamar<ResumoProjeto[]>('/api/projetos'),
-  criarProjeto: (dados: {tema: string; duracaoMin: number; notas: string; comClaude: boolean}) =>
-    chamar<{slug: string; tarefa?: string}>('/api/projetos', json(dados)),
+  criarProjeto: (dados: {tema: string; duracaoMin: number; notas: string; modo: ModoRoteiro}) =>
+    chamar<{slug: string; tarefa?: string; prompt?: string}>('/api/projetos', json(dados)),
+  promptManual: (slug: string, instrucao: string, cenaSelecionada?: string) =>
+    chamar<{prompt: string}>(`/api/projetos/${slug}/prompt-manual`, json({instrucao, cenaSelecionada})),
+  importar: (slug: string, texto: string) => chamar<{ok: true; cenas: number}>(`/api/projetos/${slug}/importar`, json({texto})),
+  marcas: (slug: string, marcas: number[], duracao: number) =>
+    chamar<{ok: true; marcadas: number}>(`/api/projetos/${slug}/marcas`, json({marcas, duracao})),
   apagarProjeto: (slug: string) => chamar<{ok: true}>(`/api/projetos/${slug}`, {method: 'DELETE'}),
   projeto: (slug: string) => chamar<DadosProjeto>(`/api/projetos/${slug}/roteiro`),
   salvarRoteiro: (slug: string, roteiro: Roteiro) =>
@@ -68,3 +76,12 @@ export async function acompanhar(id: string, onAtualizar: (t: Tarefa) => void): 
 }
 
 export const urlArquivo = (slug: string, arquivo: string) => `/arquivos/${slug}/${arquivo}`;
+
+export async function copiar(texto: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(texto);
+    return true;
+  } catch {
+    return false;
+  }
+}

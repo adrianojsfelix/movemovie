@@ -758,8 +758,25 @@ textarea {
   border: 1px solid var(--borda);
 }
 .teleprompter .texto {
-  padding: 24vh 7% 40vh;
-  transition: transform 0.1s linear;
+  padding: 18vh 7% 40vh;
+  transition: transform 0.35s ease;
+}
+.teleprompter section {
+  opacity: 0.3;
+  transition: opacity 0.2s;
+}
+.teleprompter section.atual {
+  opacity: 1;
+}
+.teleprompter section.lida {
+  opacity: 0.18;
+}
+.teleprompter .cena-rotulo {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--texto-3);
+  margin-bottom: 6px;
 }
 .teleprompter p {
   font-size: 32px;
@@ -776,10 +793,10 @@ textarea {
   position: absolute;
   left: 0;
   right: 0;
-  top: 40%;
+  top: 30%;
   height: 2px;
   background: var(--laranja);
-  opacity: 0.55;
+  opacity: 0.35;
   pointer-events: none;
 }
 .teleprompter.espelho .texto {

@@ -143,3 +143,43 @@ export function alinhar(roteiro, faladas) {
     c.tempo = {inicio: ci === 0 ? 0 : ps[0].inicio, fim: ps.at(-1).fim};
   });
 }
+
+/**
+ * Sincronização SEM transcrição: você marca o início de cada cena enquanto grava (ou ouvindo
+ * a gravação). As legendas usam o tempo estimado de cada palavra dentro da cena.
+ *
+ * @param {string} projeto
+ * @param {number[]} marcas  segundos em que cada cena começa, na ordem das cenas (pode faltar o fim)
+ * @param {number} duracao   duração total do áudio, em segundos
+ */
+export function aplicarMarcas(projeto, marcas, duracao) {
+  const {arq, roteiro} = lerRoteiro(projeto);
+  const n = roteiro.cenas.length;
+  if (!Array.isArray(marcas) || !marcas.length) throw new Error('Nenhuma cena marcada.');
+  if (!(duracao > 0)) throw new Error('Duração do áudio inválida.');
+  const inicios = marcas.slice(0, n).map(Number);
+  inicios[0] = 0;
+  for (let i = 1; i < inicios.length; i++) {
+    if (!(inicios[i] >= inicios[i - 1])) throw new Error(`Marca da cena ${i + 1} está antes da anterior.`);
+  }
+  // Cenas não marcadas (gravação parou antes): divide o tempo restante pelo tamanho do texto
+  if (inicios.length < n) {
+    const resto = roteiro.cenas.slice(inicios.length);
+    const pesos = resto.map((c) => c.narracao.split(/\s+/).length);
+    const total = pesos.reduce((a, b) => a + b, 0);
+    let t = inicios.at(-1) + Math.max(1, (duracao - inicios.at(-1)) * 0.02);
+    const disponivel = Math.max(0, duracao - t);
+    for (const p of pesos) {
+      inicios.push(Math.min(duracao, t));
+      t += (p / total) * disponivel;
+    }
+  }
+  roteiro.cenas.forEach((c, i) => {
+    c.tempo = {inicio: inicios[i], fim: i + 1 < n ? inicios[i + 1] : duracao};
+    delete c.palavras; // legenda estimada dentro da cena
+  });
+  const audio = arquivoNarracao(projeto);
+  if (audio) roteiro.narracao = {arquivo: audio};
+  salvarRoteiro(arq, roteiro);
+  return {roteiro, marcadas: Math.min(marcas.length, n)};
+}

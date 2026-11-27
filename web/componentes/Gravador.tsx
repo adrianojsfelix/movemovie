@@ -1,43 +1,55 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import type {Roteiro} from '../../src/schema/roteiro';
 import {api} from '../api';
 import {Modal} from './Modal';
 import {useAvisar} from './avisos';
 
+type Etapa = 'pronto' | 'gravando' | 'revisar' | 'marcar' | 'enviando';
+
 /**
- * Teleprompter + gravador. Grava direto no navegador (sem pós-processamento automático:
- * sem cancelamento de eco nem ganho automático, para preservar a sua voz) e envia para o servidor.
+ * Teleprompter + gravador com marcação de cenas.
+ * Enquanto você lê, aperte → (ou espaço) ao começar cada cena: o teleprompter avança e o tempo
+ * fica marcado. Assim o vídeo sincroniza com a sua voz sem transcrição (e sem custo).
+ * Também dá para marcar ouvindo um áudio gravado em outro app.
  */
 export const Gravador: React.FC<{
   slug: string;
   roteiro: Roteiro;
-  podeSincronizar: boolean;
+  /** URL da narração já enviada: abre direto no modo "marcar ouvindo". */
+  narracaoAtual: string | null;
+  podeTranscrever: boolean;
   onFechar: () => void;
-  onEnviado: (sincronizar: boolean) => void;
-}> = ({slug, roteiro, podeSincronizar, onFechar, onEnviado}) => {
+  onEnviado: (transcrever: boolean) => void;
+}> = ({slug, roteiro, narracaoAtual, podeTranscrever, onFechar, onEnviado}) => {
   const avisar = useAvisar();
+  const n = roteiro.cenas.length;
+  const [etapa, setEtapa] = useState<Etapa>(narracaoAtual ? 'marcar' : 'pronto');
   const [mics, setMics] = useState<MediaDeviceInfo[]>([]);
   const [mic, setMic] = useState('');
-  const [estado, setEstado] = useState<'pronto' | 'gravando' | 'revisar' | 'enviando'>('pronto');
-  const [velocidade, setVelocidade] = useState(45);
-  const [rolando, setRolando] = useState(false);
-  const [espelho, setEspelho] = useState(false);
   const [nivel, setNivel] = useState(0);
   const [segundos, setSegundos] = useState(0);
-  const [gravacao, setGravacao] = useState<Blob | null>(null);
+  const [marcas, setMarcas] = useState<number[]>([]);
+  const [espelho, setEspelho] = useState(false);
   const [erro, setErro] = useState('');
+  /** Áudio a enviar: gravação nova ou arquivo escolhido. null = narração já está no servidor. */
+  const [audio, setAudio] = useState<{blob: Blob; extensao: string} | null>(null);
+  const [duracao, setDuracao] = useState(0);
+  const [tocando, setTocando] = useState(false);
 
   const caixa = useRef<HTMLDivElement>(null);
   const texto = useRef<HTMLDivElement>(null);
-  const deslocamento = useRef(0);
+  const player = useRef<HTMLAudioElement>(null);
   const gravador = useRef<MediaRecorder | null>(null);
   const fluxo = useRef<MediaStream | null>(null);
-  const partes = useRef<Blob[]>([]);
   const inicio = useRef(0);
   const arquivoAudio = useRef<HTMLInputElement>(null);
 
-  // Lista os microfones (pede permissão uma vez para ver os nomes)
+  const urlAudio = useMemo(() => (audio ? URL.createObjectURL(audio.blob) : narracaoAtual), [audio, narracaoAtual]);
+  const atual = Math.max(0, marcas.length - 1);
+
+  // Microfones (pede permissão uma vez para ver os nomes)
   useEffect(() => {
+    if (narracaoAtual) return;
     (async () => {
       try {
         const s = await navigator.mediaDevices.getUserMedia({audio: true});
@@ -46,65 +58,70 @@ export const Gravador: React.FC<{
         setMics(lista);
         setMic(lista[0]?.deviceId ?? '');
       } catch {
-        setErro('Permita o acesso ao microfone no navegador para gravar (ou envie um arquivo de áudio).');
+        setErro('Permita o acesso ao microfone para gravar aqui, ou envie um áudio gravado em outro app.');
       }
     })();
     return () => fluxo.current?.getTracks().forEach((t) => t.stop());
-  }, []);
+  }, [narracaoAtual]);
 
-  // Rolagem do teleprompter + cronômetro
+  // Teleprompter acompanha a cena atual
   useEffect(() => {
-    let anterior = performance.now();
-    let id = 0;
-    const passo = (agora: number) => {
-      const dt = (agora - anterior) / 1000;
-      anterior = agora;
-      if (rolando && texto.current && caixa.current) {
-        const max = texto.current.scrollHeight - caixa.current.clientHeight * 0.5;
-        deslocamento.current = Math.min(max, deslocamento.current + velocidade * dt);
-        texto.current.style.transform = `translateY(${-deslocamento.current}px)`;
-      }
-      if (estado === 'gravando') setSegundos((Date.now() - inicio.current) / 1000);
-      id = requestAnimationFrame(passo);
-    };
-    id = requestAnimationFrame(passo);
-    return () => cancelAnimationFrame(id);
-  }, [rolando, velocidade, estado]);
+    const sec = texto.current?.querySelector<HTMLElement>(`[data-i="${atual}"]`);
+    if (sec && caixa.current && texto.current) {
+      texto.current.style.transform = `translateY(${-(sec.offsetTop - caixa.current.clientHeight * 0.3)}px)`;
+    }
+  }, [atual, etapa]);
 
-  // Atalhos: espaço pausa a rolagem, setas mudam a velocidade
+  // Cronômetro da gravação
+  useEffect(() => {
+    if (etapa !== 'gravando') return;
+    const id = setInterval(() => setSegundos((Date.now() - inicio.current) / 1000), 200);
+    return () => clearInterval(id);
+  }, [etapa]);
+
+  const agora = useCallback(() => {
+    if (etapa === 'gravando') return (Date.now() - inicio.current) / 1000;
+    return player.current?.currentTime ?? 0;
+  }, [etapa]);
+
+  const marcandoAgora = etapa === 'gravando' || (etapa === 'marcar' && tocando);
+  const proxima = useCallback(() => {
+    if (!marcandoAgora) return;
+    setMarcas((m) => (m.length >= n ? m : [...m, agora()]));
+  }, [marcandoAgora, agora, n]);
+  const desfazer = useCallback(() => setMarcas((m) => (m.length > 1 ? m.slice(0, -1) : m)), []);
+
+  // Atalhos: → ou espaço = próxima cena; ← = desfaz a última marca
   useEffect(() => {
     const tecla = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).tagName === 'SELECT' || (e.target as HTMLElement).tagName === 'INPUT') return;
-      if (e.code === 'Space') {
+      const alvo = e.target as HTMLElement;
+      if (['SELECT', 'INPUT', 'TEXTAREA', 'BUTTON'].includes(alvo.tagName) && e.code === 'Space') return;
+      if (e.code === 'ArrowRight' || e.code === 'Space') {
         e.preventDefault();
-        setRolando((r) => !r);
-      } else if (e.code === 'ArrowUp') setVelocidade((v) => Math.min(200, v + 6));
-      else if (e.code === 'ArrowDown') setVelocidade((v) => Math.max(5, v - 6));
+        proxima();
+      } else if (e.code === 'ArrowLeft' && marcandoAgora) {
+        e.preventDefault();
+        desfazer();
+      }
     };
     window.addEventListener('keydown', tecla);
     return () => window.removeEventListener('keydown', tecla);
-  }, []);
+  }, [proxima, desfazer, marcandoAgora]);
 
-  const voltarAoInicio = () => {
-    deslocamento.current = 0;
-    if (texto.current) texto.current.style.transform = 'translateY(0)';
-  };
-
-  const comecar = async () => {
+  const gravar = async () => {
     setErro('');
     try {
       const s = await navigator.mediaDevices.getUserMedia({
         audio: {deviceId: mic ? {exact: mic} : undefined, echoCancellation: false, autoGainControl: false, noiseSuppression: true, channelCount: 1},
       });
       fluxo.current = s;
-      // Medidor de nível
       const ctx = new AudioContext();
       const analisador = ctx.createAnalyser();
       analisador.fftSize = 512;
       ctx.createMediaStreamSource(s).connect(analisador);
       const buf = new Uint8Array(analisador.fftSize);
       const medir = () => {
-        if (!fluxo.current) return ctx.close();
+        if (!fluxo.current) return void ctx.close();
         analisador.getByteTimeDomainData(buf);
         let pico = 0;
         for (const x of buf) pico = Math.max(pico, Math.abs(x - 128) / 128);
@@ -115,138 +132,209 @@ export const Gravador: React.FC<{
 
       const tipo = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '';
       const rec = new MediaRecorder(s, tipo ? {mimeType: tipo, audioBitsPerSecond: 192000} : undefined);
-      partes.current = [];
-      rec.ondataavailable = (e) => e.data.size && partes.current.push(e.data);
+      const partes: Blob[] = [];
+      rec.ondataavailable = (e) => e.data.size && partes.push(e.data);
       rec.onstop = () => {
         s.getTracks().forEach((t) => t.stop());
         fluxo.current = null;
         setNivel(0);
-        setGravacao(new Blob(partes.current, {type: rec.mimeType || 'audio/webm'}));
-        setEstado('revisar');
-        setRolando(false);
+        setDuracao((Date.now() - inicio.current) / 1000);
+        setAudio({blob: new Blob(partes, {type: rec.mimeType || 'audio/webm'}), extensao: 'webm'});
+        setEtapa('revisar');
       };
       gravador.current = rec;
-      voltarAoInicio();
       inicio.current = Date.now();
+      setMarcas([0]);
       rec.start(1000);
-      setEstado('gravando');
-      setTimeout(() => setRolando(true), 1200);
+      setEtapa('gravando');
     } catch (e) {
       setErro(`Não consegui abrir o microfone: ${(e as Error).message}`);
     }
   };
 
-  const enviar = async (blob: Blob, extensao: string) => {
-    setEstado('enviando');
+  const comecarMarcacao = () => {
+    const p = player.current;
+    if (!p) return;
+    p.currentTime = 0;
+    setMarcas([0]);
+    p.play();
+  };
+
+  const enviar = async () => {
+    setEtapa('enviando');
     try {
-      await api.enviarNarracao(slug, blob, extensao);
-      onEnviado(podeSincronizar);
+      if (audio) await api.enviarNarracao(slug, audio.blob, audio.extensao);
+      const usarTranscricao = podeTranscrever && marcas.length <= 1;
+      if (!usarTranscricao) {
+        const p = player.current;
+        const dur = duracao || (p && Number.isFinite(p.duration) ? p.duration : 0) || Math.max(p?.currentTime ?? 0, (marcas.at(-1) ?? 0) + 3);
+        const r = await api.marcas(slug, marcas.length ? marcas : [0], dur);
+        avisar(
+          r.marcadas >= n
+            ? 'Narração sincronizada: as cenas seguem as suas marcas.'
+            : `Narração salva. ${r.marcadas} de ${n} cenas marcadas; as demais foram distribuídas pelo tamanho do texto.`,
+        );
+      }
+      onEnviado(usarTranscricao);
     } catch (e) {
       avisar((e as Error).message, true);
-      setEstado('revisar');
+      setEtapa(audio ? 'revisar' : 'marcar');
     }
   };
 
-  const urlGravacao = React.useMemo(() => (gravacao ? URL.createObjectURL(gravacao) : null), [gravacao]);
-  const mm = `${Math.floor(segundos / 60)}:${String(Math.floor(segundos % 60)).padStart(2, '0')}`;
+  const mm = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const ocupado = etapa === 'gravando' || etapa === 'enviando';
 
   return (
     <Modal
-      titulo="Gravar narração"
+      titulo={narracaoAtual ? 'Marcar as cenas na narração' : 'Gravar narração'}
       largo
       onFechar={() => {
-        if (estado === 'gravando' && !confirm('Parar e descartar a gravação?')) return;
-        gravador.current?.state === 'recording' && gravador.current.stop();
+        if (etapa === 'gravando' && !confirm('Parar e descartar a gravação?')) return;
+        if (gravador.current?.state === 'recording') gravador.current.stop();
         onFechar();
       }}
       rodape={
         <>
-          <button className="btn fantasma" onClick={() => arquivoAudio.current?.click()} style={{marginRight: 'auto'}} disabled={estado === 'gravando'}>
-            Enviar arquivo de áudio…
-          </button>
-          <input
-            ref={arquivoAudio}
-            type="file"
-            accept="audio/*,.wav,.mp3,.m4a,.webm,.ogg,.flac"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) enviar(f, (f.name.split('.').pop() ?? 'wav').toLowerCase());
-            }}
-          />
-          {estado === 'pronto' ? (
-            <button className="btn primario" onClick={comecar} disabled={!mics.length}>
+          {!narracaoAtual ? (
+            <>
+              <button className="btn fantasma" onClick={() => arquivoAudio.current?.click()} style={{marginRight: 'auto'}} disabled={ocupado}>
+                Usar áudio gravado em outro app…
+              </button>
+              <input
+                ref={arquivoAudio}
+                type="file"
+                accept="audio/*,.wav,.mp3,.m4a,.webm,.ogg,.flac"
+                hidden
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (!f) return;
+                  setAudio({blob: f, extensao: (f.name.split('.').pop() ?? 'wav').toLowerCase()});
+                  setMarcas([]);
+                  setDuracao(0);
+                  setEtapa('marcar');
+                  e.target.value = '';
+                }}
+              />
+            </>
+          ) : (
+            <span style={{marginRight: 'auto'}} />
+          )}
+          {etapa === 'pronto' ? (
+            <button className="btn primario" onClick={gravar} disabled={!mics.length}>
               ● Começar a gravar
             </button>
           ) : null}
-          {estado === 'gravando' ? (
-            <button className="btn primario" onClick={() => gravador.current?.stop()}>
-              ■ Parar
-            </button>
-          ) : null}
-          {estado === 'revisar' || estado === 'enviando' ? (
+          {etapa === 'gravando' ? (
             <>
-              <button className="btn" onClick={() => setEstado('pronto')} disabled={estado === 'enviando'}>
-                Gravar de novo
+              <button className="btn" onClick={proxima} disabled={marcas.length >= n}>
+                Próxima cena →
               </button>
-              <button className="btn primario" onClick={() => gravacao && enviar(gravacao, 'webm')} disabled={estado === 'enviando'}>
-                {estado === 'enviando' ? 'Enviando…' : podeSincronizar ? 'Usar e sincronizar' : 'Usar esta gravação'}
+              <button className="btn primario" onClick={() => gravador.current?.stop()}>
+                ■ Parar
+              </button>
+            </>
+          ) : null}
+          {etapa === 'marcar' ? (
+            <>
+              <button className="btn" onClick={comecarMarcacao} disabled={tocando}>
+                {marcas.length ? '↺ Marcar de novo' : '▶ Tocar e marcar'}
+              </button>
+              <button className="btn" onClick={proxima} disabled={!tocando || marcas.length >= n}>
+                Próxima cena →
+              </button>
+            </>
+          ) : null}
+          {etapa === 'revisar' || etapa === 'marcar' || etapa === 'enviando' ? (
+            <>
+              {etapa === 'revisar' ? (
+                <>
+                  <button className="btn" onClick={() => setEtapa('pronto')}>
+                    Gravar de novo
+                  </button>
+                  <button className="btn" onClick={() => setEtapa('marcar')}>
+                    Remarcar ouvindo
+                  </button>
+                </>
+              ) : null}
+              <button className="btn primario" onClick={enviar} disabled={etapa === 'enviando' || tocando || (etapa === 'marcar' && !marcas.length && !podeTranscrever)}>
+                {etapa === 'enviando' ? 'Salvando…' : marcas.length <= 1 && podeTranscrever ? 'Usar e transcrever' : 'Usar esta narração'}
               </button>
             </>
           ) : null}
         </>
       }
     >
-      <div className="linha" style={{marginBottom: 12, flexWrap: 'wrap'}}>
-        <select className="entrada" style={{width: 260}} value={mic} onChange={(e) => setMic(e.target.value)} disabled={estado === 'gravando'} aria-label="Microfone">
-          {mics.map((m) => (
-            <option key={m.deviceId} value={m.deviceId}>
-              {m.label || 'Microfone'}
-            </option>
-          ))}
-        </select>
-        <div className="medidor" title="Nível do microfone: fale no volume normal e mantenha longe do vermelho">
-          <div style={{width: `${Math.min(100, nivel * 140)}%`}} />
-        </div>
-        {estado === 'gravando' ? <span className="gravando">{mm}</span> : null}
-        <label className="dica" style={{display: 'flex', alignItems: 'center', gap: 6}}>
-          Velocidade
-          <input type="range" min={5} max={200} value={velocidade} onChange={(e) => setVelocidade(Number(e.target.value))} />
-        </label>
-        <button className="btn pequeno" onClick={() => setRolando((r) => !r)}>
-          {rolando ? 'Pausar' : 'Rolar'}
-        </button>
-        <button className="btn pequeno" onClick={voltarAoInicio}>
-          Início
-        </button>
-        <button className="btn pequeno" onClick={() => setEspelho((x) => !x)} title="Para vidro de teleprompter">
-          Espelhar
-        </button>
-      </div>
-
-      {erro ? <div className="erros">{erro}</div> : null}
-
-      {estado === 'revisar' && urlGravacao ? (
-        <div style={{marginBottom: 12}}>
-          <audio src={urlGravacao} controls style={{width: '100%'}} />
-          <p className="dica">Ouça antes de enviar. O sincronizador identifica cada cena pela fala, mesmo que você improvise um pouco.</p>
+      {etapa === 'pronto' || etapa === 'gravando' ? (
+        <div className="linha" style={{marginBottom: 12}}>
+          <select className="entrada" style={{width: 260}} value={mic} onChange={(e) => setMic(e.target.value)} disabled={etapa === 'gravando'} aria-label="Microfone">
+            {mics.map((m) => (
+              <option key={m.deviceId} value={m.deviceId}>
+                {m.label || 'Microfone'}
+              </option>
+            ))}
+          </select>
+          <div className="medidor" title="Fale no volume normal e mantenha longe do vermelho">
+            <div style={{width: `${Math.min(100, nivel * 140)}%`}} />
+          </div>
+          {etapa === 'gravando' ? <span className="gravando">{mm(segundos)}</span> : null}
+          <button className="btn pequeno" onClick={() => setEspelho((x) => !x)} title="Para vidro de teleprompter">
+            Espelhar
+          </button>
         </div>
       ) : null}
 
+      {(etapa === 'revisar' || etapa === 'marcar' || etapa === 'enviando') && urlAudio ? (
+        <audio
+          ref={player}
+          src={urlAudio}
+          controls
+          style={{width: '100%', marginBottom: 10}}
+          onPlay={() => setTocando(true)}
+          onPause={() => setTocando(false)}
+          onEnded={(e) => {
+            setTocando(false);
+            const a = e.currentTarget;
+            setDuracao(Number.isFinite(a.duration) ? a.duration : a.currentTime);
+          }}
+          onLoadedMetadata={(e) => Number.isFinite(e.currentTarget.duration) && !duracao && setDuracao(e.currentTarget.duration)}
+        />
+      ) : null}
+
+      {erro ? <div className="erros">{erro}</div> : null}
+
+      <div className="linha" style={{marginBottom: 8, justifyContent: 'space-between'}}>
+        <span className="dica">
+          {etapa === 'pronto'
+            ? 'Ao começar, leia a primeira cena. Ao passar para a próxima, aperte → (ou espaço). ← desfaz.'
+            : etapa === 'gravando'
+              ? 'Aperte → (ou espaço) no começo de cada cena. ← desfaz a última marca.'
+              : etapa === 'marcar'
+                ? tocando
+                  ? 'Ouça e aperte → (ou espaço) quando cada cena começar.'
+                  : 'Toque o áudio e marque o começo de cada cena com → (ou espaço).'
+                : 'Ouça a gravação. Se as marcas saíram erradas, use “Remarcar ouvindo”.'}
+        </span>
+        <span className="etiqueta" style={{whiteSpace: 'nowrap'}}>
+          {marcas.length}/{n} cenas marcadas
+        </span>
+      </div>
+
       <div className={`teleprompter ${espelho ? 'espelho' : ''}`} ref={caixa}>
         <div className="texto" ref={texto}>
-          {roteiro.cenas.map((c) => (
-            <React.Fragment key={c.id}>
+          {roteiro.cenas.map((c, i) => (
+            <section key={c.id} data-i={i} className={i === atual ? 'atual' : i < atual ? 'lida' : ''}>
+              <div className="cena-rotulo">
+                {c.id}
+                {marcas[i] !== undefined ? ` · ${mm(marcas[i])}` : ''}
+              </div>
               <p>{c.narracao}</p>
               {c.nota_gravacao ? <div className="nota">🎙 {c.nota_gravacao}</div> : null}
-            </React.Fragment>
+            </section>
           ))}
         </div>
         <div className="guia" />
       </div>
-      <p className="dica" style={{marginTop: 8}}>
-        Espaço pausa a rolagem · ↑/↓ ajustam a velocidade. Por enquanto, um trecho errado fica no áudio: se errar, é melhor gravar de novo ou editar o arquivo antes de enviar.
-      </p>
     </Modal>
   );
 };
