@@ -5,6 +5,7 @@
   "description": "Estúdio de produção de vídeos do canal Engrenagem: roteiro estruturado → assets → narração → montagem automática com Remotion.",
   "type": "module",
   "scripts": {
+    "app": "node --no-warnings servidor/index.mjs",
     "studio": "remotion studio src/index.ts --public-dir projetos",
     "render": "node --no-warnings scripts/render.mjs",
     "still": "node --no-warnings scripts/still.mjs",
@@ -15,18 +16,25 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.8.0",
     "@fontsource/archivo": "5.1.0",
     "@fontsource/bebas-neue": "5.1.0",
     "@remotion/bundler": "4.0.541",
     "@remotion/cli": "4.0.541",
+    "@remotion/player": "4.0.541",
     "@remotion/renderer": "4.0.541",
+    "@vitejs/plugin-react": "4.3.4",
+    "express": "4.21.2",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "remotion": "4.0.541",
-    "zod": "3.23.8"
+    "vite": "5.4.11",
+    "zod": "3.25.76"
   },
   "devDependencies": {
+    "@types/express": "4.17.21",
     "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
     "typescript": "5.6.3"
   }
 }

@@ -10,6 +10,8 @@ O usuário fala português; responda em PT-BR.
 - Templates de cena: `src/templates/`. Personagem Nino (SVG animado): `src/components/Nino.tsx`.
 - Novo tipo de visual = adicionar no schema + criar template + incluir no switch de `src/Video.tsx`
   + documentar na tabela da skill `roteiro`.
+- Plataforma web: `npm run app` (servidor em `servidor/`, interface em `web/`, lógica em `nucleo/`).
+  O Claude na plataforma usa a skill `roteiro` + o schema como prompt de sistema (`nucleo/claude.mjs`).
 - Depois de mudar código: `npm run typecheck` e `npm run still -- exemplo` (olhe as imagens geradas).
 - Fatos e manchetes sempre com fonte real. Nunca gerar pessoas reais ou logos no Gemini.
 - Segredos só no `.env` (ignorado). Nunca commitar `.env` nem `projetos/*/narracao.*`.

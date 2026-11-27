@@ -1,0 +1,252 @@
+#!/usr/bin/env node
+/**
+ * Servidor da plataforma Engrenagem Studio.
+ * Roda no seu computador: guarda os projetos em projetos/, usa suas chaves do .env,
+ * e serve a interface web (Vite) em http://localhost:3333.
+ *
+ *   npm run app
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import express from 'express';
+import {RAIZ, PROJETOS, carregarEnv, lerRoteiro, salvarRoteiro, listarProjetos, slugificar} from '../nucleo/comum.mjs';
+import {assetsPendentes, gerarAsset, salvarUpload} from '../nucleo/assets.mjs';
+import {arquivoNarracao, sincronizarProjeto, EXTENSOES_AUDIO} from '../nucleo/sincronizacao.mjs';
+import {renderizar, SAIDA} from '../nucleo/render.mjs';
+import {gerarRoteiro, editarRoteiro, claudeConfigurado} from '../nucleo/claude.mjs';
+import {roteiro as schemaRoteiro} from '../src/schema/roteiro.ts';
+import {criarTarefa, tarefa, tarefas} from './tarefas.mjs';
+
+carregarEnv();
+const PORTA = Number(process.env.PORTA || 3333);
+const app = express();
+app.use(express.json({limit: '20mb'}));
+
+const projetoValido = (slug) => /^[a-z0-9][a-z0-9-]*$/.test(slug) && fs.existsSync(path.join(PROJETOS, slug, 'roteiro.json'));
+function exigirProjeto(req, res, next) {
+  if (!projetoValido(req.params.projeto)) return res.status(404).json({erro: 'Projeto não encontrado'});
+  next();
+}
+const erroJson = (res, e, status = 400) => res.status(status).json({erro: e.message ?? String(e)});
+
+// ───────────── Configuração ─────────────
+app.get('/api/config', (_req, res) => {
+  res.json({
+    claude: claudeConfigurado(),
+    gemini: Boolean(process.env.GEMINI_API_KEY),
+    pexels: Boolean(process.env.PEXELS_API_KEY),
+    transcricao: Boolean(process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY),
+  });
+});
+
+// ───────────── Projetos ─────────────
+app.get('/api/projetos', (_req, res) => res.json(listarProjetos()));
+
+app.post('/api/projetos', (req, res) => {
+  const {tema, duracaoMin = 8, notas = '', comClaude = true} = req.body ?? {};
+  if (!tema?.trim()) return erroJson(res, new Error('Informe o tema do vídeo'));
+  let slug = slugificar(tema);
+  for (let i = 2; fs.existsSync(path.join(PROJETOS, slug)); i++) slug = `${slugificar(tema)}-${i}`;
+  const pasta = path.join(PROJETOS, slug);
+  fs.mkdirSync(path.join(pasta, 'assets'), {recursive: true});
+
+  const rascunho = {
+    titulo: tema.trim(),
+    projeto: slug,
+    idioma: 'pt-BR',
+    capitulos: [{id: 'abertura', titulo: 'Abertura'}],
+    cenas: [
+      {
+        id: 'c01',
+        capitulo: 'abertura',
+        modo: 'ilustrado',
+        narracao: 'Escreva aqui a primeira frase do vídeo.',
+        visual: {tipo: 'personagem', pose: 'pensando', posicao: 'centro'},
+        legenda: true,
+      },
+    ],
+  };
+  salvarRoteiro(path.join(pasta, 'roteiro.json'), rascunho);
+  if (!comClaude) return res.json({slug});
+  if (!claudeConfigurado()) return erroJson(res, new Error('Defina ANTHROPIC_API_KEY no .env para o Claude escrever roteiros'));
+
+  const t = criarTarefa('roteiro', slug, async ({log}) => {
+    const {roteiro, resumo} = await gerarRoteiro({tema, duracaoMin: Number(duracaoMin), notas, slug}, {log});
+    salvarRoteiro(path.join(pasta, 'roteiro.json'), roteiro);
+    return {resumo};
+  });
+  res.json({slug, tarefa: t.id});
+});
+
+app.delete('/api/projetos/:projeto', exigirProjeto, (req, res) => {
+  // Move para a lixeira em vez de apagar (projetos/_lixeira/)
+  const lixeira = path.join(PROJETOS, '_lixeira');
+  fs.mkdirSync(lixeira, {recursive: true});
+  fs.renameSync(path.join(PROJETOS, req.params.projeto), path.join(lixeira, `${req.params.projeto}-${Date.now()}`));
+  res.json({ok: true});
+});
+
+// ───────────── Roteiro ─────────────
+app.get('/api/projetos/:projeto/roteiro', exigirProjeto, (req, res) => {
+  const {roteiro} = lerRoteiro(req.params.projeto);
+  const out = path.join(SAIDA, `${req.params.projeto}.mp4`);
+  res.json({
+    roteiro,
+    narracao: arquivoNarracao(req.params.projeto),
+    video: fs.existsSync(out) ? {url: `/saida/${req.params.projeto}.mp4`, data: fs.statSync(out).mtimeMs} : null,
+  });
+});
+
+app.put('/api/projetos/:projeto/roteiro', exigirProjeto, (req, res) => {
+  const r = schemaRoteiro.safeParse(req.body);
+  if (!r.success) {
+    return res.status(422).json({erro: 'Roteiro inválido', detalhes: r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`)});
+  }
+  const {arq} = lerRoteiro(req.params.projeto);
+  salvarRoteiro(arq, {...req.body, projeto: req.params.projeto});
+  res.json({ok: true});
+});
+
+app.post('/api/projetos/:projeto/claude', exigirProjeto, (req, res) => {
+  const {instrucao, cenaSelecionada} = req.body ?? {};
+  if (!instrucao?.trim()) return erroJson(res, new Error('Escreva o que o Claude deve mudar'));
+  if (!claudeConfigurado()) return erroJson(res, new Error('Defina ANTHROPIC_API_KEY no .env'));
+  const projeto = req.params.projeto;
+  const t = criarTarefa('claude', projeto, async ({log}) => {
+    const {arq, roteiro} = lerRoteiro(projeto);
+    const {roteiro: novo, resumo} = await editarRoteiro(roteiro, instrucao, {log, cenaSelecionada});
+    salvarRoteiro(arq, novo);
+    return {resumo};
+  });
+  res.json({tarefa: t.id});
+});
+
+// ───────────── Assets ─────────────
+app.post('/api/projetos/:projeto/assets', exigirProjeto, (req, res) => {
+  const projeto = req.params.projeto;
+  const {apenas, refazer = false} = req.body ?? {};
+  const t = criarTarefa('assets', projeto, async ({log, progresso}) => {
+    const {arq, roteiro} = lerRoteiro(projeto);
+    const pendentes = assetsPendentes(roteiro, {apenas, refazer});
+    if (!pendentes.length) return {resumo: 'Nenhum asset pendente.'};
+    const falhas = [];
+    for (const [i, item] of pendentes.entries()) {
+      log(`Gerando ${item.asset.id} (${item.asset.fonte})…`);
+      try {
+        await gerarAsset(projeto, item);
+        // Relê e atualiza só este asset: o usuário pode ter editado o roteiro enquanto gerava
+        const atual = lerRoteiro(projeto).roteiro;
+        aplicarAsset(atual, item.asset);
+        salvarRoteiro(arq, atual);
+      } catch (e) {
+        falhas.push(`${item.asset.id}: ${e.message}`);
+        log(`✘ ${item.asset.id}: ${e.message}`);
+      }
+      progresso((i + 1) / pendentes.length);
+    }
+    if (falhas.length === pendentes.length) throw new Error(falhas.join('\n'));
+    return {resumo: `${pendentes.length - falhas.length} de ${pendentes.length} assets gerados.`, falhas};
+  });
+  res.json({tarefa: t.id});
+});
+
+/** Envio de arquivo próprio para um asset (corpo = bytes do arquivo). */
+app.post(
+  '/api/projetos/:projeto/assets/:id/arquivo',
+  exigirProjeto,
+  express.raw({type: () => true, limit: '500mb'}),
+  (req, res) => {
+    try {
+      const projeto = req.params.projeto;
+      const nome = decodeURIComponent(req.get('x-nome-arquivo') || 'arquivo.png');
+      const arquivo = salvarUpload(projeto, req.params.id.replace(/[^a-z0-9-_]/gi, ''), nome, req.body);
+      const {arq, roteiro} = lerRoteiro(projeto);
+      aplicarAsset(roteiro, {id: req.params.id, arquivo, credito: 'Arquivo próprio'});
+      salvarRoteiro(arq, roteiro);
+      res.json({arquivo});
+    } catch (e) {
+      erroJson(res, e);
+    }
+  },
+);
+
+function aplicarAsset(roteiro, dados) {
+  for (const cena of roteiro.cenas) {
+    for (const chave of ['asset', 'objeto', 'imagem']) {
+      const a = cena.visual?.[chave];
+      if (a?.id === dados.id) Object.assign(a, {arquivo: dados.arquivo, credito: dados.credito});
+    }
+  }
+}
+
+// ───────────── Narração ─────────────
+app.post(
+  '/api/projetos/:projeto/narracao',
+  exigirProjeto,
+  express.raw({type: () => true, limit: '1gb'}),
+  (req, res) => {
+    const projeto = req.params.projeto;
+    const ext = (req.get('x-extensao') || 'webm').replace(/[^a-z0-9]/gi, '').toLowerCase();
+    const nome = `narracao.${ext}`;
+    if (!EXTENSOES_AUDIO.test(nome)) return erroJson(res, new Error(`Formato .${ext} não suportado`));
+    const pasta = path.join(PROJETOS, projeto);
+    for (const f of fs.readdirSync(pasta)) if (EXTENSOES_AUDIO.test(f)) fs.rmSync(path.join(pasta, f));
+    fs.writeFileSync(path.join(pasta, nome), req.body);
+    fs.rmSync(path.join(pasta, 'transcricao.json'), {force: true});
+    res.json({arquivo: nome});
+  },
+);
+
+app.post('/api/projetos/:projeto/sincronizar', exigirProjeto, (req, res) => {
+  const projeto = req.params.projeto;
+  const t = criarTarefa('sincronizar', projeto, async ({log}) => {
+    const {duracao} = await sincronizarProjeto(projeto, {log});
+    return {resumo: `Cenas ajustadas à sua narração (${duracao.toFixed(1)} s).`};
+  });
+  res.json({tarefa: t.id});
+});
+
+// ───────────── Render ─────────────
+app.post('/api/projetos/:projeto/render', exigirProjeto, (req, res) => {
+  const projeto = req.params.projeto;
+  const qualidade = req.body?.qualidade === 'rascunho' ? 'rascunho' : 'final';
+  const t = criarTarefa('render', projeto, async ({log, progresso}) => {
+    log('Preparando o render…');
+    const {saida} = await renderizar(projeto, {qualidade, onProgress: progresso});
+    return {resumo: 'Vídeo pronto.', url: `/saida/${path.basename(saida)}`};
+  });
+  res.json({tarefa: t.id});
+});
+
+// ───────────── Tarefas ─────────────
+app.get('/api/tarefas', (req, res) => res.json(tarefas(req.query.projeto)));
+app.get('/api/tarefas/:id', (req, res) => {
+  const t = tarefa(req.params.id);
+  if (!t) return res.status(404).json({erro: 'Tarefa não encontrada'});
+  res.json(t);
+});
+
+// ───────────── Arquivos ─────────────
+// Assets e narração de cada projeto (usados pelo player de pré-visualização)
+app.use('/arquivos', express.static(PROJETOS, {dotfiles: 'deny', fallthrough: false}));
+app.use('/saida', express.static(SAIDA, {fallthrough: false}));
+
+// ───────────── Interface (Vite) ─────────────
+const {createServer} = await import('vite');
+const vite = await createServer({
+  configFile: path.join(RAIZ, 'web/vite.config.ts'),
+  server: {middlewareMode: true},
+  appType: 'spa',
+});
+app.use(vite.middlewares);
+
+app.listen(PORTA, '127.0.0.1', () => {
+  console.log(`\n  Engrenagem Studio rodando em  http://localhost:${PORTA}\n`);
+  const faltando = [
+    !claudeConfigurado() && 'ANTHROPIC_API_KEY (Claude escreve roteiros)',
+    !process.env.GEMINI_API_KEY && 'GEMINI_API_KEY (ilustrações)',
+    !process.env.PEXELS_API_KEY && 'PEXELS_API_KEY (fotos e vídeos reais)',
+    !(process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY) && 'GROQ_API_KEY (sincronizar narração)',
+  ].filter(Boolean);
+  if (faltando.length) console.log(`  Chaves ainda não configuradas no .env:\n   - ${faltando.join('\n   - ')}\n`);
+});

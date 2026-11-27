@@ -59,3 +59,36 @@ export function argumentos() {
   }
   return args;
 }
+
+/** Lista os projetos (pastas em projetos/ com roteiro.json), mais recentes primeiro. */
+export function listarProjetos() {
+  if (!fs.existsSync(PROJETOS)) return [];
+  return fs
+    .readdirSync(PROJETOS, {withFileTypes: true})
+    .filter((d) => d.isDirectory() && !d.name.startsWith('_') && !d.name.startsWith('.'))
+    .map((d) => {
+      const arq = path.join(PROJETOS, d.name, 'roteiro.json');
+      if (!fs.existsSync(arq)) return null;
+      try {
+        const r = JSON.parse(fs.readFileSync(arq, 'utf8'));
+        return {slug: d.name, titulo: r.titulo ?? d.name, cenas: r.cenas?.length ?? 0, atualizado: fs.statSync(arq).mtimeMs};
+      } catch {
+        return {slug: d.name, titulo: d.name, cenas: 0, atualizado: 0, erro: true};
+      }
+    })
+    .filter(Boolean)
+    .sort((a, b) => b.atualizado - a.atualizado);
+}
+
+/** Converte um título em slug de pasta: "Por que o leite…" → "por-que-o-leite". */
+export function slugificar(texto) {
+  return (
+    texto
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .slice(0, 48) || 'video'
+  );
+}

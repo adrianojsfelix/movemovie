@@ -1,10 +1,10 @@
 import React, {useEffect, useState} from 'react';
-import {AbsoluteFill, Audio, Sequence, continueRender, delayRender, staticFile} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, continueRender, delayRender} from 'remotion';
 import './brand/fonts';
 import {cores} from './brand/theme';
 import type {Roteiro} from './schema/roteiro';
 import {temporizar, type CenaTemporizada} from './tempo';
-import {ProjetoContext} from './components/Projeto';
+import {ProjetoContext, urlAsset} from './components/Projeto';
 import {Legenda} from './components/Legenda';
 import {TextoTela} from './components/TextoTela';
 import {BarraCapitulos, type SegmentoCapitulo} from './components/BarraCapitulos';
@@ -16,7 +16,12 @@ import {CardManchete} from './templates/CardManchete';
 import {Comparacao} from './templates/Comparacao';
 import {TituloCapitulo} from './templates/TituloCapitulo';
 
-export type VideoProps = {projeto: string; roteiro?: Roteiro};
+export type VideoProps = {
+  projeto: string;
+  roteiro?: Roteiro;
+  /** Base URL dos arquivos do projeto (usada pelo player da plataforma). Vazio = staticFile do Remotion. */
+  baseArquivos?: string;
+};
 
 const Visual: React.FC<{cena: CenaTemporizada}> = ({cena}) => {
   const v = cena.visual;
@@ -49,10 +54,11 @@ const useFontes = () => {
   }, [handle]);
 };
 
-export const Video: React.FC<VideoProps> = ({projeto, roteiro}) => {
+export const Video: React.FC<VideoProps> = ({projeto, roteiro, baseArquivos}) => {
   useFontes();
   if (!roteiro) return <AbsoluteFill style={{backgroundColor: cores.noite}} />;
   const {cenas} = temporizar(roteiro, 30);
+  const ctx = {projeto, base: baseArquivos};
 
   // Segmentos da barra de capítulos
   const segmentos: SegmentoCapitulo[] = [];
@@ -64,7 +70,7 @@ export const Video: React.FC<VideoProps> = ({projeto, roteiro}) => {
   }
 
   return (
-    <ProjetoContext.Provider value={projeto}>
+    <ProjetoContext.Provider value={ctx}>
       <AbsoluteFill style={{backgroundColor: cores.noite}}>
         {cenas.map((cena) => (
           <Sequence key={cena.id} from={cena.inicioFrame} durationInFrames={cena.duracaoFrames} name={`${cena.id} · ${cena.visual.tipo}`}>
@@ -76,8 +82,8 @@ export const Video: React.FC<VideoProps> = ({projeto, roteiro}) => {
             <BarraCapitulosRelativa segmentos={segmentos} offset={cena.inicioFrame} escuro={cena.modo === 'documental'} />
           </Sequence>
         ))}
-        {roteiro.narracao ? <Audio src={staticFile(`${projeto}/${roteiro.narracao.arquivo}`)} /> : null}
-        {roteiro.musica ? <Audio src={staticFile(`${projeto}/${roteiro.musica.arquivo}`)} volume={roteiro.musica.volume} loop /> : null}
+        {roteiro.narracao ? <Audio src={urlAsset(ctx, roteiro.narracao.arquivo)} /> : null}
+        {roteiro.musica ? <Audio src={urlAsset(ctx, roteiro.musica.arquivo)} volume={roteiro.musica.volume} loop /> : null}
       </AbsoluteFill>
     </ProjetoContext.Provider>
   );

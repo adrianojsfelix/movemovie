@@ -31,13 +31,31 @@ cp .env.example .env   # preencha as chaves
 
 | Chave | Para quê | Onde |
 |---|---|---|
+| `ANTHROPIC_API_KEY` | Claude escreve e edita roteiros na plataforma | https://console.anthropic.com/settings/keys |
 | `GEMINI_API_KEY` | gerar ilustrações | https://aistudio.google.com/apikey |
 | `PEXELS_API_KEY` | fotos/vídeos reais gratuitos | https://www.pexels.com/api/ |
 | `GROQ_API_KEY` (ou `OPENAI_API_KEY`) | transcrever sua narração com tempo por palavra | https://console.groq.com/keys |
 
-## Produzindo um vídeo
+## A plataforma (interface web)
 
-O jeito mais fácil: abra o Claude Code nesta pasta e diga **"vamos produzir um vídeo sobre …"**
+```bash
+npm run app        # abre em http://localhost:3333
+```
+
+- **Novo vídeo:** dê um tema; o Claude pesquisa na web e escreve o roteiro já com o visual de cada cena.
+- **Editor:** lista de cenas, player ao vivo (o mesmo motor do render final), propriedades da cena
+  e linha do tempo com capítulos. Tudo salva sozinho e é validado enquanto você edita.
+- **Peça ao Claude:** barra abaixo do player ("deixa o gancho mais forte", "divide a cena c04").
+- **Assets:** gerar/refazer cada imagem no Gemini, buscar no Pexels ou enviar seu arquivo.
+- **Narração:** teleprompter que grava no navegador; ao enviar, as cenas se ajustam à sua voz.
+- **Render** (rascunho 540p ou final 1080p) e **Publicar** (títulos, descrição com capítulos,
+  fontes, créditos e tags prontos para copiar).
+
+O servidor roda só no seu computador (127.0.0.1) e usa as chaves do seu `.env`.
+
+## Pela linha de comando / Claude Code
+
+Abra o Claude Code nesta pasta e diga **"vamos produzir um vídeo sobre …"**
 (skill `produzir-video`). Ou rode cada etapa:
 
 ```bash
@@ -57,6 +75,9 @@ inteiro só com o roteiro. Assets ainda não gerados aparecem como um quadro tra
 ## Estrutura
 
 ```
+web/                      interface (React + Vite + player do Remotion)
+servidor/                 API local (Express) e tarefas em segundo plano
+nucleo/                   lógica compartilhada: Claude, assets, sincronização, render
 src/brand/theme.ts        cores, fontes e o estilo anexado a todo prompt do Gemini
 src/schema/roteiro.ts     formato do roteiro (validado com zod)
 src/templates/            um componente por tipo de cena
@@ -69,7 +90,6 @@ scripts/                  assets, sincronização, teleprompter, render
 
 ## Próximas fases
 
-- Plataforma web: projetos, editor de roteiro, gravação e timeline no navegador.
 - Edição pelo texto (apagar uma frase corta o áudio), remoção automática de silêncios e erros.
 - Folha de referência do Nino no Gemini para ilustrações com o personagem.
 - Shorts automáticos (9:16), upload e analytics via API do YouTube.

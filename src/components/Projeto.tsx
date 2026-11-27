@@ -3,11 +3,17 @@ import {AbsoluteFill, Img, OffthreadVideo, staticFile} from 'remotion';
 import type {Asset} from '../schema/roteiro';
 import {cores, fontes} from '../brand/theme';
 
-export const ProjetoContext = createContext<string>('exemplo');
+/**
+ * projeto = pasta em projetos/; base = de onde servir os arquivos.
+ * No render do Remotion a base é vazia (usa staticFile); no player da plataforma é "/arquivos".
+ */
+export const ProjetoContext = createContext<{projeto: string; base?: string}>({projeto: 'exemplo'});
 export const useProjeto = () => useContext(ProjetoContext);
 
-export const urlAsset = (projeto: string, arquivo: string) =>
-  /^https?:\/\//.test(arquivo) ? arquivo : staticFile(`${projeto}/${arquivo}`);
+export const urlAsset = ({projeto, base}: {projeto: string; base?: string}, arquivo: string) => {
+  if (/^https?:\/\//.test(arquivo)) return arquivo;
+  return base ? `${base}/${projeto}/${arquivo}` : staticFile(`${projeto}/${arquivo}`);
+};
 
 /**
  * Mostra um asset. Se ele ainda não foi gerado, mostra um "placeholder" com o prompt,
@@ -18,9 +24,9 @@ export const MidiaAsset: React.FC<{asset: Asset; style?: React.CSSProperties; mo
   style,
   modo,
 }) => {
-  const projeto = useProjeto();
+  const ctx = useProjeto();
   if (asset.arquivo) {
-    const src = urlAsset(projeto, asset.arquivo);
+    const src = urlAsset(ctx, asset.arquivo);
     if (/\.(mp4|webm|mov)$/i.test(asset.arquivo)) {
       return <OffthreadVideo src={src} muted style={{...style, objectFit: 'cover'}} />;
     }

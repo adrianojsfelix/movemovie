@@ -1,0 +1,370 @@
+import React, {useRef} from 'react';
+import type {Asset, Cena, Roteiro, Visual} from '../../src/schema/roteiro';
+import {urlArquivo, type Config} from '../api';
+import {TIPOS_VISUAL, novoAsset, visualPadrao} from '../modelos';
+
+type Props = {
+  slug: string;
+  roteiro: Roteiro;
+  cena: Cena;
+  config: Config | null;
+  gerandoAssets: boolean;
+  onMudar: (mudar: (c: Cena) => Cena) => void;
+  onMudarRoteiro: (mudar: (r: Roteiro) => Roteiro) => void;
+  onGerarAsset: (id: string) => void;
+  onEnviarAsset: (id: string, arquivo: File) => void;
+};
+
+const CORES = ['laranja', 'mostarda', 'ceu', 'verde', 'tinta'] as const;
+const POSES = ['parado', 'apontando', 'pensando', 'surpreso', 'comemorando'] as const;
+
+/** Campo de texto que remove a chave quando fica vazio (para campos opcionais). */
+const opcional = (v: string) => (v === '' ? undefined : v);
+
+export const Inspetor: React.FC<Props> = (p) => {
+  const {cena, roteiro, onMudar} = p;
+  const v = cena.visual;
+  const mudarVisual = (parcial: Partial<Visual>) => onMudar((c) => ({...c, visual: {...c.visual, ...parcial} as Visual}));
+
+  return (
+    <>
+      <div className="secao">
+        <h3>Narração</h3>
+        <label className="campo">
+          <span>O que você fala nesta cena</span>
+          <textarea rows={4} value={cena.narracao} onChange={(e) => onMudar((c) => ({...c, narracao: e.target.value}))} />
+        </label>
+        {cena.tempo ? (
+          <p className="dica" style={{marginTop: -6}}>
+            Sincronizada com a narração ({cena.tempo.inicio.toFixed(1)}s–{cena.tempo.fim.toFixed(1)}s). Se mudar o texto, regrave e
+            sincronize de novo.
+          </p>
+        ) : null}
+        <label className="campo">
+          <span>Nota para a gravação (aparece no teleprompter)</span>
+          <input value={cena.nota_gravacao ?? ''} onChange={(e) => onMudar((c) => ({...c, nota_gravacao: opcional(e.target.value)}))} />
+        </label>
+      </div>
+
+      <div className="secao">
+        <h3>Cena</h3>
+        <div className="linha">
+          <label className="campo">
+            <span>Modo</span>
+            <select value={cena.modo} onChange={(e) => onMudar((c) => ({...c, modo: e.target.value as Cena['modo']}))}>
+              <option value="ilustrado">Ilustrado</option>
+              <option value="documental">Documental</option>
+            </select>
+          </label>
+          <label className="campo">
+            <span>Capítulo</span>
+            <select
+              value={cena.capitulo ?? ''}
+              onChange={(e) => {
+                if (e.target.value === '__novo') {
+                  const titulo = prompt('Nome do novo capítulo:');
+                  if (!titulo) return;
+                  const id = titulo.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `cap${Date.now()}`;
+                  p.onMudarRoteiro((r) => ({
+                    ...r,
+                    capitulos: [...r.capitulos, {id, titulo}],
+                    cenas: r.cenas.map((c) => (c.id === cena.id ? {...c, capitulo: id} : c)),
+                  }));
+                  return;
+                }
+                onMudar((c) => ({...c, capitulo: opcional(e.target.value)}));
+              }}
+            >
+              <option value="">—</option>
+              {roteiro.capitulos.map((k) => (
+                <option key={k.id} value={k.id}>
+                  {k.titulo}
+                </option>
+              ))}
+              <option value="__novo">+ Novo capítulo…</option>
+            </select>
+          </label>
+        </div>
+        <div className="linha">
+          <label className="campo">
+            <span>Texto na tela (até 4 palavras)</span>
+            <input value={cena.texto_tela ?? ''} onChange={(e) => onMudar((c) => ({...c, texto_tela: opcional(e.target.value)}))} />
+          </label>
+          <label className="campo" style={{flex: 'none'}}>
+            <span>Legenda</span>
+            <input
+              type="checkbox"
+              checked={cena.legenda !== false}
+              onChange={(e) => onMudar((c) => ({...c, legenda: e.target.checked}))}
+              style={{width: 18, height: 18, marginTop: 6}}
+            />
+          </label>
+        </div>
+      </div>
+
+      <div className="secao">
+        <h3>Visual</h3>
+        <label className="campo">
+          <span>Tipo</span>
+          <select value={v.tipo} onChange={(e) => onMudar((c) => ({...c, visual: visualPadrao(e.target.value as Visual['tipo'], c)}))}>
+            {TIPOS_VISUAL.map((t) => (
+              <option key={t.tipo} value={t.tipo}>
+                {t.icone} {t.nome}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {v.tipo === 'personagem' ? (
+          <>
+            <div className="linha">
+              <label className="campo">
+                <span>Pose do Nino</span>
+                <select value={v.pose} onChange={(e) => mudarVisual({pose: e.target.value as typeof v.pose})}>
+                  {POSES.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="campo">
+                <span>Posição</span>
+                <select value={v.posicao} onChange={(e) => mudarVisual({posicao: e.target.value as typeof v.posicao})}>
+                  <option>esquerda</option>
+                  <option>centro</option>
+                  <option>direita</option>
+                </select>
+              </label>
+            </div>
+            <label className="campo">
+              <span>Balão de fala (opcional)</span>
+              <input value={v.fala ?? ''} onChange={(e) => mudarVisual({fala: opcional(e.target.value)})} />
+            </label>
+            {v.objeto ? (
+              <EditorAsset {...p} rotulo="Objeto ao lado do Nino" asset={v.objeto} onAsset={(a) => mudarVisual({objeto: a})} onRemover={() => mudarVisual({objeto: undefined})} />
+            ) : (
+              <button className="btn pequeno" onClick={() => mudarVisual({objeto: novoAsset(cena.id, 'objeto', 'gemini')})}>
+                + Objeto ilustrado ao lado
+              </button>
+            )}
+          </>
+        ) : null}
+
+        {v.tipo === 'imagem' ? (
+          <>
+            <label className="campo">
+              <span>Movimento</span>
+              <select value={v.movimento} onChange={(e) => mudarVisual({movimento: e.target.value as typeof v.movimento})}>
+                <option value="zoom_in">Zoom de aproximação</option>
+                <option value="zoom_out">Zoom de afastamento</option>
+                <option value="pan_esquerda">Pan para a esquerda</option>
+                <option value="pan_direita">Pan para a direita</option>
+                <option value="flutuar">Flutuar (ilustrado)</option>
+              </select>
+            </label>
+            <EditorAsset {...p} rotulo="Imagem" asset={v.asset} onAsset={(a) => mudarVisual({asset: a})} />
+          </>
+        ) : null}
+
+        {v.tipo === 'video' ? <EditorAsset {...p} rotulo="Clipe" asset={v.asset} video onAsset={(a) => mudarVisual({asset: a})} /> : null}
+
+        {v.tipo === 'numero_grande' ? (
+          <>
+            <div className="linha">
+              <label className="campo" style={{maxWidth: 70}}>
+                <span>Antes</span>
+                <input value={v.prefixo ?? ''} onChange={(e) => mudarVisual({prefixo: opcional(e.target.value)})} placeholder="R$" />
+              </label>
+              <label className="campo">
+                <span>Valor</span>
+                <input value={v.valor} onChange={(e) => mudarVisual({valor: e.target.value})} placeholder="1,43" />
+              </label>
+              <label className="campo" style={{maxWidth: 80}}>
+                <span>Depois</span>
+                <input value={v.sufixo ?? ''} onChange={(e) => mudarVisual({sufixo: opcional(e.target.value)})} placeholder="%" />
+              </label>
+            </div>
+            <label className="campo">
+              <span>Rótulo</span>
+              <input value={v.rotulo ?? ''} onChange={(e) => mudarVisual({rotulo: opcional(e.target.value)})} />
+            </label>
+            <SeletorCor valor={v.cor} onMudar={(cor) => mudarVisual({cor})} />
+          </>
+        ) : null}
+
+        {v.tipo === 'comparacao' ? (
+          <>
+            {v.itens.map((item, i) => {
+              const mudarItem = (parcial: Partial<typeof item>) =>
+                mudarVisual({itens: v.itens.map((x, j) => (j === i ? {...x, ...parcial} : x))});
+              return (
+                <div key={i} className="item-lista">
+                  <div className="linha">
+                    <label className="campo">
+                      <span>Rótulo</span>
+                      <input value={item.rotulo} onChange={(e) => mudarItem({rotulo: e.target.value})} />
+                    </label>
+                    <label className="campo" style={{maxWidth: 90}}>
+                      <span>Valor</span>
+                      <input type="number" value={item.valor} onChange={(e) => mudarItem({valor: Number(e.target.value)})} />
+                    </label>
+                  </div>
+                  <div className="linha">
+                    <label className="campo">
+                      <span>Texto exibido (opcional)</span>
+                      <input value={item.texto ?? ''} onChange={(e) => mudarItem({texto: opcional(e.target.value)})} placeholder="R$ 1.200" />
+                    </label>
+                    <button
+                      className="btn pequeno perigo"
+                      disabled={v.itens.length <= 2}
+                      onClick={() => mudarVisual({itens: v.itens.filter((_, j) => j !== i)})}
+                    >
+                      Remover
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+            <button
+              className="btn pequeno"
+              disabled={v.itens.length >= 6}
+              onClick={() => mudarVisual({itens: [...v.itens, {rotulo: 'Novo', valor: 10}]})}
+            >
+              + Barra
+            </button>
+          </>
+        ) : null}
+
+        {v.tipo === 'card_manchete' ? (
+          <>
+            <div className="linha">
+              <label className="campo">
+                <span>Veículo</span>
+                <input value={v.veiculo} onChange={(e) => mudarVisual({veiculo: e.target.value})} placeholder="Reuters" />
+              </label>
+              <label className="campo">
+                <span>Data</span>
+                <input value={v.data} onChange={(e) => mudarVisual({data: e.target.value})} placeholder="21 abr 2026" />
+              </label>
+            </div>
+            <label className="campo">
+              <span>Manchete (exatamente como publicada)</span>
+              <textarea rows={3} value={v.manchete} onChange={(e) => mudarVisual({manchete: e.target.value})} />
+            </label>
+            <label className="campo">
+              <span>Trecho com marca-texto</span>
+              <input value={v.destaque ?? ''} onChange={(e) => mudarVisual({destaque: opcional(e.target.value)})} />
+            </label>
+            <label className="campo">
+              <span>Link da notícia (obrigatório)</span>
+              <input value={v.url} onChange={(e) => mudarVisual({url: e.target.value})} />
+            </label>
+            {v.imagem ? (
+              <EditorAsset {...p} rotulo="Foto do card" asset={v.imagem} onAsset={(a) => mudarVisual({imagem: a})} onRemover={() => mudarVisual({imagem: undefined})} />
+            ) : (
+              <button className="btn pequeno" onClick={() => mudarVisual({imagem: novoAsset(cena.id, 'foto', 'pexels')})}>
+                + Foto no card
+              </button>
+            )}
+          </>
+        ) : null}
+
+        {v.tipo === 'titulo_capitulo' ? (
+          <div className="linha">
+            <label className="campo" style={{maxWidth: 80}}>
+              <span>Nº</span>
+              <input type="number" value={v.numero} onChange={(e) => mudarVisual({numero: Math.round(Number(e.target.value))})} />
+            </label>
+            <label className="campo">
+              <span>Título</span>
+              <input value={v.titulo} onChange={(e) => mudarVisual({titulo: e.target.value})} />
+            </label>
+          </div>
+        ) : null}
+      </div>
+    </>
+  );
+};
+
+const SeletorCor: React.FC<{valor?: (typeof CORES)[number]; onMudar: (c: (typeof CORES)[number]) => void}> = ({valor, onMudar}) => (
+  <label className="campo">
+    <span>Cor</span>
+    <select value={valor ?? 'laranja'} onChange={(e) => onMudar(e.target.value as (typeof CORES)[number])}>
+      {CORES.map((c) => (
+        <option key={c}>{c}</option>
+      ))}
+    </select>
+  </label>
+);
+
+/** Cartão de um asset: miniatura, origem, prompt/busca e ações (gerar, refazer, enviar arquivo). */
+const EditorAsset: React.FC<
+  Props & {rotulo: string; asset: Asset; video?: boolean; onAsset: (a: Asset) => void; onRemover?: () => void}
+> = ({slug, config, gerandoAssets, rotulo, asset, video, onAsset, onRemover, onGerarAsset, onEnviarAsset}) => {
+  const inputArquivo = useRef<HTMLInputElement>(null);
+  const url = asset.arquivo ? `${urlArquivo(slug, asset.arquivo)}?v=${encodeURIComponent(asset.credito ?? '')}${asset.arquivo}` : null;
+  const ehVideo = asset.arquivo ? /\.(mp4|webm|mov)$/i.test(asset.arquivo) : video;
+  const chaveOk = asset.fonte === 'gemini' ? config?.gemini : asset.fonte === 'pexels' ? config?.pexels : false;
+  const campoTexto = asset.fonte === 'pexels' ? 'busca' : 'prompt';
+
+  return (
+    <div className="cartao-asset" style={{marginTop: 8}}>
+      <h3 style={{fontSize: 11, margin: '0 0 8px', textTransform: 'uppercase', letterSpacing: 0.8, color: 'var(--texto-2)', display: 'flex', justifyContent: 'space-between'}}>
+        {rotulo}
+        {onRemover ? (
+          <button className="btn fantasma pequeno perigo" onClick={onRemover}>
+            remover
+          </button>
+        ) : null}
+      </h3>
+      <div className="miniatura">
+        {url ? ehVideo ? <video src={url} muted loop autoPlay playsInline /> : <img src={url} alt={asset.prompt ?? asset.busca ?? asset.id} /> : <span>Ainda não gerado</span>}
+      </div>
+      <label className="campo">
+        <span>Origem</span>
+        <select
+          value={asset.fonte}
+          onChange={(e) => {
+            const fonte = e.target.value as Asset['fonte'];
+            onAsset({...asset, fonte, ...(fonte === 'pexels' ? {busca: asset.busca ?? asset.prompt ?? ''} : {prompt: asset.prompt ?? asset.busca ?? ''})});
+          }}
+        >
+          <option value="gemini">Gerar no Gemini</option>
+          <option value="pexels">Banco Pexels (foto/vídeo real)</option>
+          <option value="arquivo">Meu arquivo</option>
+        </select>
+      </label>
+      <label className="campo">
+        <span>{asset.fonte === 'pexels' ? 'Busca (em inglês)' : asset.fonte === 'gemini' ? 'O que gerar (em inglês, sem estilo)' : 'Descrição'}</span>
+        <textarea rows={3} value={asset[campoTexto] ?? ''} onChange={(e) => onAsset({...asset, [campoTexto]: e.target.value})} />
+      </label>
+      {asset.fonte === 'gemini' ? <p className="dica" style={{marginTop: -6}}>O estilo do canal é adicionado automaticamente ao prompt.</p> : null}
+      <div className="linha" style={{flexWrap: 'wrap'}}>
+        {asset.fonte !== 'arquivo' ? (
+          <button
+            className="btn pequeno primario"
+            disabled={!chaveOk || gerandoAssets || !(asset[campoTexto] ?? '').trim()}
+            title={chaveOk ? '' : `Configure ${asset.fonte === 'gemini' ? 'GEMINI_API_KEY' : 'PEXELS_API_KEY'} no .env`}
+            onClick={() => onGerarAsset(asset.id)}
+          >
+            {gerandoAssets ? 'Gerando…' : asset.arquivo ? 'Refazer' : asset.fonte === 'gemini' ? 'Gerar' : 'Buscar'}
+          </button>
+        ) : null}
+        <button className="btn pequeno" onClick={() => inputArquivo.current?.click()}>
+          Enviar arquivo
+        </button>
+        <input
+          ref={inputArquivo}
+          type="file"
+          accept="image/*,video/mp4,video/webm,video/quicktime"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) onEnviarAsset(asset.id, f);
+            e.target.value = '';
+          }}
+        />
+      </div>
+      {asset.credito ? <p className="dica" style={{marginTop: 8}}>{asset.credito}</p> : null}
+    </div>
+  );
+};

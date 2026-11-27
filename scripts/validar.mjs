@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Confere se o roteiro está no formato certo e lista o que falta antes de renderizar.
 // Uso: npm run validar -- <projeto>
-import {argumentos, lerRoteiro, listarAssets} from './_comum.mjs';
+import {argumentos, lerRoteiro, listarAssets} from '../nucleo/comum.mjs';
 import {roteiro as schema} from '../src/schema/roteiro.ts';
 import {temporizar} from '../src/tempo.ts';
 

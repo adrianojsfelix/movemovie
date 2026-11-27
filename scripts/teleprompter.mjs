@@ -9,7 +9,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import {RAIZ, argumentos, lerRoteiro} from './_comum.mjs';
+import {RAIZ, argumentos, lerRoteiro} from '../nucleo/comum.mjs';
 
 const projeto = argumentos()._[0] ?? 'exemplo';
 const {roteiro} = lerRoteiro(projeto);
