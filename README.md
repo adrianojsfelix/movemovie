@@ -22,7 +22,7 @@ barra de capítulos.
 
 ## Começando
 
-Requisitos: Node 20+ e ffmpeg.
+Requisitos: Node 22.18 ou mais novo (recomendado: Node 24 LTS) e ffmpeg (só para sincronizar a narração).
 
 ```bash
 npm install
