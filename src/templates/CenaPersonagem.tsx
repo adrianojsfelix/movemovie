@@ -1,0 +1,65 @@
+import React from 'react';
+import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {cores, fontes} from '../brand/theme';
+import {Papel} from '../components/Papel';
+import {Nino} from '../components/Nino';
+import {MidiaAsset} from '../components/Projeto';
+import type {Visual} from '../schema/roteiro';
+
+type Props = Extract<Visual, {tipo: 'personagem'}>;
+
+/** Nino em cena, opcionalmente com um objeto ilustrado (Gemini) ao lado e um balão de fala. */
+export const CenaPersonagem: React.FC<Props> = ({pose, posicao = 'centro', fala, objeto}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const temObjeto = Boolean(objeto);
+  const lado = temObjeto && posicao === 'centro' ? 'esquerda' : posicao;
+  const xNino = lado === 'esquerda' ? '-28%' : lado === 'direita' ? '28%' : '0%';
+  // Nino sempre aponta/olha para o centro da tela
+  const espelhar = lado === 'direita';
+
+  const objEntrada = spring({frame: frame - 8, fps, config: {damping: 12, stiffness: 110}});
+  const flutua = Math.sin(frame / 18) * 10;
+
+  const letras = fala ? Math.floor(interpolate(frame, [10, 10 + fala.length * 1.2], [0, fala.length], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})) : 0;
+
+  return (
+    <Papel>
+      {objeto ? (
+        <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center', left: lado === 'esquerda' ? '30%' : '-30%'}}>
+          <div style={{transform: `translateY(${flutua}px) scale(${objEntrada})`, opacity: objEntrada}}>
+            <MidiaAsset asset={objeto} modo="ilustrado" style={{width: 820, height: 620, objectFit: 'contain', mixBlendMode: 'multiply'}} />
+          </div>
+        </AbsoluteFill>
+      ) : null}
+      <AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 150, transform: `translateX(${xNino})`}}>
+        <Nino pose={pose} altura={720} espelhar={espelhar} />
+      </AbsoluteFill>
+      {fala ? (
+        <AbsoluteFill style={{transform: `translateX(${xNino})`, alignItems: 'center'}}>
+          <div
+            style={{
+              position: 'absolute',
+              top: 70,
+              left: espelhar ? undefined : '52%',
+              right: espelhar ? '52%' : undefined,
+              maxWidth: 560,
+              padding: '26px 34px',
+              background: cores.branco,
+              border: `7px solid ${cores.tinta}`,
+              borderRadius: 40,
+              fontFamily: fontes.texto,
+              fontWeight: 800,
+              fontSize: 44,
+              color: cores.tinta,
+              opacity: frame > 8 ? 1 : 0,
+            }}
+          >
+            {fala.slice(0, letras)}
+            <span style={{opacity: 0}}>{fala.slice(letras)}</span>
+          </div>
+        </AbsoluteFill>
+      ) : null}
+    </Papel>
+  );
+};

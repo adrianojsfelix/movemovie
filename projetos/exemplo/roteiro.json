@@ -1,0 +1,108 @@
+{
+  "titulo": "Por que o leite fica no fundo do supermercado?",
+  "projeto": "exemplo",
+  "idioma": "pt-BR",
+  "gancho": "O lugar do leite no mercado não é acaso.",
+  "capitulos": [
+    {"id": "abertura", "titulo": "Abertura"},
+    {"id": "caminho", "titulo": "O caminho"},
+    {"id": "segredo", "titulo": "O outro motivo"}
+  ],
+  "cenas": [
+    {
+      "id": "c01",
+      "capitulo": "abertura",
+      "modo": "ilustrado",
+      "narracao": "Você já reparou que o leite fica sempre lá no fundo do supermercado?",
+      "visual": {"tipo": "personagem", "pose": "pensando", "posicao": "centro"},
+      "texto_tela": "POR QUÊ?",
+      "nota_gravacao": "Tom de curiosidade, leve pausa antes de 'lá no fundo'."
+    },
+    {
+      "id": "c02",
+      "capitulo": "abertura",
+      "modo": "documental",
+      "narracao": "Não é acaso. Pra chegar até ele, você atravessa a loja inteira.",
+      "visual": {
+        "tipo": "imagem",
+        "asset": {"id": "c02-corredor", "fonte": "pexels", "busca": "supermarket aisle shopping cart"},
+        "movimento": "zoom_in"
+      },
+      "texto_tela": "NÃO É ACASO"
+    },
+    {
+      "id": "c03",
+      "capitulo": "caminho",
+      "modo": "ilustrado",
+      "narracao": "E esse caminho foi desenhado.",
+      "visual": {"tipo": "titulo_capitulo", "numero": 1, "titulo": "O CAMINHO"}
+    },
+    {
+      "id": "c04",
+      "capitulo": "caminho",
+      "modo": "ilustrado",
+      "narracao": "Pesquisas do varejo apontam que cerca de setenta e seis por cento das decisões de compra acontecem dentro da loja.",
+      "visual": {"tipo": "numero_grande", "valor": "76", "sufixo": "%", "rotulo": "das decisões são tomadas na loja", "cor": "laranja"},
+      "nota_gravacao": "Dar peso ao número."
+    },
+    {
+      "id": "c05",
+      "capitulo": "caminho",
+      "modo": "documental",
+      "narracao": "E as grandes redes sabem disso muito bem.",
+      "visual": {
+        "tipo": "card_manchete",
+        "veiculo": "Exemplo de card",
+        "manchete": "Aqui entra uma manchete real, sempre com o link verificado da notícia",
+        "destaque": "manchete real",
+        "data": "27 nov 2026",
+        "url": "https://example.com/noticia-verificada"
+      }
+    },
+    {
+      "id": "c06",
+      "capitulo": "caminho",
+      "modo": "ilustrado",
+      "narracao": "Você entra pra comprar cinco coisas... e sai com doze.",
+      "visual": {
+        "tipo": "comparacao",
+        "itens": [
+          {"rotulo": "Na lista", "valor": 5, "cor": "ceu"},
+          {"rotulo": "No carrinho", "valor": 12, "cor": "laranja"}
+        ]
+      },
+      "texto_tela": "EXEMPLO"
+    },
+    {
+      "id": "c07",
+      "capitulo": "segredo",
+      "modo": "ilustrado",
+      "narracao": "Mas tem um detalhe: o leite precisa de refrigeração, e a câmara fria costuma ficar lá atrás, perto do estoque.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "apontando",
+        "posicao": "esquerda",
+        "objeto": {"id": "c07-caixa-leite", "fonte": "gemini", "prompt": "a giant milk carton standing next to a small refrigerated supermarket shelf"}
+      }
+    },
+    {
+      "id": "c08",
+      "capitulo": "segredo",
+      "modo": "ilustrado",
+      "narracao": "Então são dois motivos. E agora você nunca mais vai olhar pro corredor do mesmo jeito.",
+      "visual": {"tipo": "personagem", "pose": "comemorando", "posicao": "direita", "fala": "Agora eu sei!"}
+    }
+  ],
+  "metadados": {
+    "titulos_youtube": [
+      "Por que o leite fica SEMPRE no fundo do mercado?",
+      "O truque do supermercado que você nunca percebeu"
+    ],
+    "descricao": "Vídeo de exemplo do estúdio Engrenagem.",
+    "tags": ["supermercado", "varejo", "curiosidades", "economia"],
+    "ideias_thumbnail": ["Nino segurando uma caixa de leite gigante com um mapa do mercado ao fundo; texto: 'NÃO É ACASO'"],
+    "fontes": [
+      {"titulo": "POPAI 2012 Shopper Engagement Study (76% das decisões na loja) — VERIFICAR antes de publicar", "url": "https://example.com/verificar"}
+    ]
+  }
+}

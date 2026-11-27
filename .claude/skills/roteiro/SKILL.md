@@ -1,0 +1,73 @@
+---
+name: roteiro
+description: Escreve o roteiro estruturado de um vídeo do canal Engrenagem (narração + visual de cada cena + assets a gerar), no formato projetos/<projeto>/roteiro.json. Use quando o usuário pedir "escreve o roteiro", "roteiro sobre X", "transforma essa ideia em vídeo", "reescreve a cena 4", ou na etapa de roteiro de /produzir-video.
+---
+
+# Roteiro estruturado — canal Engrenagem
+
+O canal **Engrenagem** ("como o mundo funciona por dentro") faz vídeos documentais curiosos,
+narrados pelo próprio criador, em PT-BR. Referências de linguagem: animação 2D explicativa com um
+personagem que representa o espectador, misturada com trechos documentais (imagens reais, manchetes).
+
+O roteiro **não é só texto**: cada cena diz o que é falado **e** o que aparece na tela, inclusive
+quais assets gerar e onde. O formato é validado por `src/schema/roteiro.ts` — leia esse arquivo
+antes de escrever, ele é a fonte da verdade.
+
+## Antes de escrever
+
+1. Pergunte (se não souber): tema, ângulo/tese, duração alvo, público. Uma pergunta de cada vez.
+2. **Pesquise de verdade** (WebSearch/WebFetch). Todo número, data e manchete precisa de fonte com link.
+   Guarde as fontes em `metadados.fontes`. Se não achar fonte, não use o dado.
+3. Monte a estrutura antes do texto e mostre ao usuário em tópicos curtos:
+   - **Gancho (0–15 s):** pergunta ou fato surpreendente + promessa do que o vídeo vai revelar.
+   - **Capítulos (3–6):** cada um responde uma pergunta e termina abrindo a próxima (loop de curiosidade).
+   - **Virada:** o "na verdade é mais complexo" — o segundo motivo, o lado que ninguém conta.
+   - **Fecho:** amarra com o gancho, conclusão memorável, CTA curto e natural.
+
+## Regras de escrita (narração)
+
+- Fala, não texto: frases curtas, ordem direta, "você". Escreva números como se fala quando isso
+  ajudar a leitura ("setenta e seis por cento"); o visual mostra o algarismo.
+- Uma ideia por cena. Cena = 1 a 3 frases, ~4 a 12 segundos (≈ 2,6 palavras por segundo).
+- Troque de visual a cada 4–8 s no ilustrado e a cada 2–5 s no documental. Se uma ideia é longa,
+  quebre em várias cenas com visuais diferentes.
+- Ritmo ~150 palavras/minuto. 10 min ≈ 1.500 palavras ≈ 120–160 cenas.
+- `nota_gravacao` para ênfases, pausas e tom. Ela aparece no teleprompter.
+
+## Escolhendo o visual de cada cena
+
+| Quando a narração… | modo | visual.tipo |
+|---|---|---|
+| fala de "você", sentimentos, dúvidas, reações | ilustrado | `personagem` (pose: parado, apontando, pensando, surpreso, comemorando) |
+| explica um conceito com metáfora (livro gigante, gangorra, prateleira vazia) | ilustrado | `personagem` com `objeto` (gemini) ou `imagem` (gemini) |
+| cita UM número marcante | ilustrado ou documental | `numero_grande` |
+| compara 2–6 valores | ilustrado | `comparacao` |
+| abre um capítulo | ilustrado | `titulo_capitulo` |
+| fala de um lugar, empresa, evento real, pessoas reais | documental | `imagem` (pexels) ou `video` (pexels) |
+| cita uma notícia | documental | `card_manchete` — **só notícia real, com `url`** |
+
+Mistura recomendada: ~60–70% ilustrado, 30–40% documental. Abra com o mais forte visualmente.
+
+## Assets (quem decide é o roteiro)
+
+Todo asset tem `id` único (`c07-caixa-leite`), `fonte` e:
+- `gemini` → `prompt` em **inglês**, descrevendo só o conteúdo (objeto, cena, composição).
+  NÃO descreva estilo, cores ou "flat vector": o estilo do canal é anexado automaticamente
+  (`src/brand/theme.ts → estiloGemini`). Sem texto/letras na imagem (o texto entra pelo Remotion).
+  Para `objeto` ao lado do Nino: um único objeto isolado.
+- `pexels` → `busca` em **inglês**, 2–5 palavras concretas ("container ship port aerial").
+- `arquivo` → o usuário vai fornecer; descreva em `prompt` o que deve ser.
+Prefira templates (número, comparação, personagem) a gerar imagem: mais barato e consistente.
+Pessoas reais, logos e marcas: nunca gerar no Gemini; use pexels/arquivo ou evite.
+
+## Saída
+
+1. Escreva `projetos/<projeto>/roteiro.json` (slug curto em minúsculas, sem acento).
+2. Preencha `metadados`: 3–5 títulos (curiosidade + clareza, até 60 caracteres), descrição com
+   capítulos e fontes, tags, 2–3 ideias de thumbnail.
+3. Rode `npm run validar -- <projeto>` e corrija até passar sem avisos.
+4. Rode `npm run still -- <projeto>` e olhe as imagens de `out/<projeto>-storyboard/` para revisar.
+5. Mostre ao usuário: estrutura, duração estimada, nº de assets a gerar por fonte e os avisos.
+
+Ao editar uma cena existente, preserve `tempo`/`palavras` das outras cenas; se mudar a narração de
+uma cena já sincronizada, avise que é preciso regravar aquele trecho e rodar `npm run sincronizar`.

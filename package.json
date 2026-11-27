@@ -1,0 +1,32 @@
+{
+  "name": "engrenagem-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Estúdio de produção de vídeos do canal Engrenagem: roteiro estruturado → assets → narração → montagem automática com Remotion.",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.ts --public-dir projetos",
+    "render": "node --no-warnings scripts/render.mjs",
+    "still": "node --no-warnings scripts/still.mjs",
+    "assets": "node --no-warnings scripts/gerar-assets.mjs",
+    "teleprompter": "node scripts/teleprompter.mjs",
+    "sincronizar": "node --no-warnings scripts/sincronizar.mjs",
+    "validar": "node --no-warnings scripts/validar.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/archivo": "5.1.0",
+    "@fontsource/bebas-neue": "5.1.0",
+    "@remotion/bundler": "4.0.541",
+    "@remotion/cli": "4.0.541",
+    "@remotion/renderer": "4.0.541",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.541",
+    "zod": "3.23.8"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
+  }
+}

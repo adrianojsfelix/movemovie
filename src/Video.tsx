@@ -1,0 +1,92 @@
+import React, {useEffect, useState} from 'react';
+import {AbsoluteFill, Audio, Sequence, continueRender, delayRender, staticFile} from 'remotion';
+import './brand/fonts';
+import {cores} from './brand/theme';
+import type {Roteiro} from './schema/roteiro';
+import {temporizar, type CenaTemporizada} from './tempo';
+import {ProjetoContext} from './components/Projeto';
+import {Legenda} from './components/Legenda';
+import {TextoTela} from './components/TextoTela';
+import {BarraCapitulos, type SegmentoCapitulo} from './components/BarraCapitulos';
+import {NumeroGrande} from './templates/NumeroGrande';
+import {CenaPersonagem} from './templates/CenaPersonagem';
+import {CenaImagem} from './templates/CenaImagem';
+import {CenaVideo} from './templates/CenaVideo';
+import {CardManchete} from './templates/CardManchete';
+import {Comparacao} from './templates/Comparacao';
+import {TituloCapitulo} from './templates/TituloCapitulo';
+
+export type VideoProps = {projeto: string; roteiro?: Roteiro};
+
+const Visual: React.FC<{cena: CenaTemporizada}> = ({cena}) => {
+  const v = cena.visual;
+  switch (v.tipo) {
+    case 'numero_grande':
+      return <NumeroGrande {...v} modo={cena.modo} />;
+    case 'personagem':
+      return <CenaPersonagem {...v} />;
+    case 'imagem':
+      return <CenaImagem {...v} modo={cena.modo} />;
+    case 'video':
+      return <CenaVideo {...v} />;
+    case 'card_manchete':
+      return <CardManchete {...v} />;
+    case 'comparacao':
+      return <Comparacao {...v} modo={cena.modo} />;
+    case 'titulo_capitulo':
+      return <TituloCapitulo {...v} />;
+  }
+};
+
+const useFontes = () => {
+  const [handle] = useState(() => delayRender('carregando fontes'));
+  useEffect(() => {
+    Promise.all([
+      document.fonts.load('100px "Bebas Neue"'),
+      document.fonts.load('800 50px "Archivo"'),
+      document.fonts.load('600 50px "Archivo"'),
+    ]).finally(() => continueRender(handle));
+  }, [handle]);
+};
+
+export const Video: React.FC<VideoProps> = ({projeto, roteiro}) => {
+  useFontes();
+  if (!roteiro) return <AbsoluteFill style={{backgroundColor: cores.noite}} />;
+  const {cenas} = temporizar(roteiro, 30);
+
+  // Segmentos da barra de capítulos
+  const segmentos: SegmentoCapitulo[] = [];
+  for (const c of cenas) {
+    const titulo = roteiro.capitulos.find((cap) => cap.id === c.capitulo)?.titulo ?? '';
+    const ultimo = segmentos[segmentos.length - 1];
+    if (ultimo && ultimo.titulo === titulo) ultimo.fim = c.inicioFrame + c.duracaoFrames;
+    else segmentos.push({titulo, inicio: c.inicioFrame, fim: c.inicioFrame + c.duracaoFrames});
+  }
+
+  return (
+    <ProjetoContext.Provider value={projeto}>
+      <AbsoluteFill style={{backgroundColor: cores.noite}}>
+        {cenas.map((cena) => (
+          <Sequence key={cena.id} from={cena.inicioFrame} durationInFrames={cena.duracaoFrames} name={`${cena.id} · ${cena.visual.tipo}`}>
+            <Visual cena={cena} />
+            {cena.texto_tela ? <TextoTela texto={cena.texto_tela} modo={cena.modo} /> : null}
+            {cena.legenda && cena.visual.tipo !== 'card_manchete' && cena.visual.tipo !== 'titulo_capitulo' ? (
+              <Legenda palavras={cena.palavrasRel} modo={cena.modo} />
+            ) : null}
+            <BarraCapitulosRelativa segmentos={segmentos} offset={cena.inicioFrame} escuro={cena.modo === 'documental'} />
+          </Sequence>
+        ))}
+        {roteiro.narracao ? <Audio src={staticFile(`${projeto}/${roteiro.narracao.arquivo}`)} /> : null}
+        {roteiro.musica ? <Audio src={staticFile(`${projeto}/${roteiro.musica.arquivo}`)} volume={roteiro.musica.volume} loop /> : null}
+      </AbsoluteFill>
+    </ProjetoContext.Provider>
+  );
+};
+
+/** Dentro de uma Sequence o frame é relativo; ajusta para a barra usar o tempo global. */
+const BarraCapitulosRelativa: React.FC<{segmentos: SegmentoCapitulo[]; offset: number; escuro: boolean}> = ({segmentos, offset, escuro}) => (
+  <BarraCapitulos
+    segmentos={segmentos.map((s) => ({...s, inicio: s.inicio - offset, fim: s.fim - offset}))}
+    escuro={escuro}
+  />
+);
