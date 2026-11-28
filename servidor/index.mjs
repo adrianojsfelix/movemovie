@@ -15,6 +15,7 @@ import {aplicarMarcas, arquivoNarracao, sincronizarProjeto, EXTENSOES_AUDIO} fro
 import {renderizar, SAIDA} from '../nucleo/render.mjs';
 import {gerarRoteiro, editarRoteiro, claudeConfigurado, promptManualNovo, promptManualEdicao, importarResposta} from '../nucleo/claude.mjs';
 import {roteiro as schemaRoteiro} from '../src/schema/roteiro.ts';
+import {assetsDoVisual} from '../src/assets.ts';
 import {criarTarefa, tarefa, tarefas} from './tarefas.mjs';
 
 carregarEnv();
@@ -191,11 +192,11 @@ app.post(
 
 function aplicarAsset(roteiro, dados) {
   for (const cena of roteiro.cenas) {
-    for (const chave of ['asset', 'objeto', 'imagem']) {
-      const a = cena.visual?.[chave];
-      if (a?.id === dados.id) Object.assign(a, {arquivo: dados.arquivo, credito: dados.credito});
+    for (const a of assetsDoVisual(cena.visual)) {
+      if (a.id === dados.id) Object.assign(a, {arquivo: dados.arquivo, credito: dados.credito});
     }
   }
+}
 }
 
 // ───────────── Narração ─────────────

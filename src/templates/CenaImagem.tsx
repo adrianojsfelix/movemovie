@@ -3,6 +3,7 @@ import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from
 import {Papel, AcabamentoDocumental} from '../components/Papel';
 import {MidiaAsset} from '../components/Projeto';
 import {cores} from '../brand/theme';
+import {escalaDesfoque, filtroCss} from '../components/efeitos';
 import type {Visual} from '../schema/roteiro';
 
 type Props = Extract<Visual, {tipo: 'imagem'}> & {modo: 'ilustrado' | 'documental'};
@@ -11,7 +12,7 @@ type Props = Extract<Visual, {tipo: 'imagem'}> & {modo: 'ilustrado' | 'documenta
  * Documental: foto em tela cheia com movimento lento de câmera (Ken Burns).
  * Ilustrado: ilustração do Gemini sobre o papel, entrando com "pop" e flutuando.
  */
-export const CenaImagem: React.FC<Props> = ({asset, movimento = 'zoom_in', modo}) => {
+export const CenaImagem: React.FC<Props> = ({asset, movimento = 'zoom_in', modo, efeitos}) => {
   const frame = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
   const p = interpolate(frame, [0, durationInFrames], [0, 1]);
@@ -21,7 +22,7 @@ export const CenaImagem: React.FC<Props> = ({asset, movimento = 'zoom_in', modo}
     const x = movimento === 'pan_esquerda' ? 40 - 80 * p : movimento === 'pan_direita' ? -40 + 80 * p : 0;
     return (
       <AbsoluteFill style={{backgroundColor: cores.noite, overflow: 'hidden'}}>
-        <AbsoluteFill style={{transform: `scale(${escala}) translateX(${x}px)`}}>
+        <AbsoluteFill style={{transform: `scale(${escala * escalaDesfoque(efeitos)}) translateX(${x}px)`, filter: filtroCss(efeitos)}}>
           <MidiaAsset asset={asset} modo="documental" style={{width: '100%', height: '100%', objectFit: 'cover'}} />
         </AbsoluteFill>
         <AcabamentoDocumental />
@@ -35,7 +36,7 @@ export const CenaImagem: React.FC<Props> = ({asset, movimento = 'zoom_in', modo}
   return (
     <Papel>
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
-        <div style={{transform: `translateY(${flutua + (1 - entrada) * 80}px) scale(${escala * (0.8 + 0.2 * entrada)})`, opacity: entrada}}>
+        <div style={{transform: `translateY(${flutua + (1 - entrada) * 80}px) scale(${escala * (0.8 + 0.2 * entrada)})`, opacity: entrada, filter: filtroCss(efeitos)}}>
           <MidiaAsset asset={asset} modo="ilustrado" style={{width: 1400, height: 800, objectFit: 'contain', mixBlendMode: 'multiply'}} />
         </div>
       </AbsoluteFill>

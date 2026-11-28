@@ -4,9 +4,18 @@
   "idioma": "pt-BR",
   "gancho": "O lugar do leite no mercado não é acaso.",
   "capitulos": [
-    {"id": "abertura", "titulo": "Abertura"},
-    {"id": "caminho", "titulo": "O caminho"},
-    {"id": "segredo", "titulo": "O outro motivo"}
+    {
+      "id": "abertura",
+      "titulo": "Abertura"
+    },
+    {
+      "id": "caminho",
+      "titulo": "O caminho"
+    },
+    {
+      "id": "segredo",
+      "titulo": "O outro motivo"
+    }
   ],
   "cenas": [
     {
@@ -14,7 +23,11 @@
       "capitulo": "abertura",
       "modo": "ilustrado",
       "narracao": "Você já reparou que o leite fica sempre lá no fundo do supermercado?",
-      "visual": {"tipo": "personagem", "pose": "pensando", "posicao": "centro"},
+      "visual": {
+        "tipo": "personagem",
+        "pose": "preocupado",
+        "posicao": "centro"
+      },
       "texto_tela": "POR QUÊ?",
       "nota_gravacao": "Tom de curiosidade, leve pausa antes de 'lá no fundo'."
     },
@@ -25,7 +38,11 @@
       "narracao": "Não é acaso. Pra chegar até ele, você atravessa a loja inteira.",
       "visual": {
         "tipo": "imagem",
-        "asset": {"id": "c02-corredor", "fonte": "pexels", "busca": "supermarket aisle shopping cart"},
+        "asset": {
+          "id": "c02-corredor",
+          "fonte": "pexels",
+          "busca": "supermarket aisle shopping cart"
+        },
         "movimento": "zoom_in"
       },
       "texto_tela": "NÃO É ACASO"
@@ -35,14 +52,24 @@
       "capitulo": "caminho",
       "modo": "ilustrado",
       "narracao": "E esse caminho foi desenhado.",
-      "visual": {"tipo": "titulo_capitulo", "numero": 1, "titulo": "O CAMINHO"}
+      "visual": {
+        "tipo": "titulo_capitulo",
+        "numero": 1,
+        "titulo": "O CAMINHO"
+      }
     },
     {
       "id": "c04",
       "capitulo": "caminho",
       "modo": "ilustrado",
       "narracao": "Pesquisas do varejo apontam que cerca de setenta e seis por cento das decisões de compra acontecem dentro da loja.",
-      "visual": {"tipo": "numero_grande", "valor": "76", "sufixo": "%", "rotulo": "das decisões são tomadas na loja", "cor": "laranja"},
+      "visual": {
+        "tipo": "numero_grande",
+        "valor": "76",
+        "sufixo": "%",
+        "rotulo": "das decisões são tomadas na loja",
+        "cor": "laranja"
+      },
       "nota_gravacao": "Dar peso ao número."
     },
     {
@@ -67,8 +94,16 @@
       "visual": {
         "tipo": "comparacao",
         "itens": [
-          {"rotulo": "Na lista", "valor": 5, "cor": "ceu"},
-          {"rotulo": "No carrinho", "valor": 12, "cor": "laranja"}
+          {
+            "rotulo": "Na lista",
+            "valor": 5,
+            "cor": "ceu"
+          },
+          {
+            "rotulo": "No carrinho",
+            "valor": 12,
+            "cor": "laranja"
+          }
         ]
       },
       "texto_tela": "EXEMPLO"
@@ -80,9 +115,13 @@
       "narracao": "Mas tem um detalhe: o leite precisa de refrigeração, e a câmara fria costuma ficar lá atrás, perto do estoque.",
       "visual": {
         "tipo": "personagem",
-        "pose": "apontando",
+        "pose": "ensinando",
         "posicao": "esquerda",
-        "objeto": {"id": "c07-caixa-leite", "fonte": "gemini", "prompt": "a giant milk carton standing next to a small refrigerated supermarket shelf"}
+        "objeto": {
+          "id": "c07-caixa-leite",
+          "fonte": "gemini",
+          "prompt": "a giant milk carton standing next to a small refrigerated supermarket shelf"
+        }
       }
     },
     {
@@ -90,7 +129,12 @@
       "capitulo": "segredo",
       "modo": "ilustrado",
       "narracao": "Então são dois motivos. E agora você nunca mais vai olhar pro corredor do mesmo jeito.",
-      "visual": {"tipo": "personagem", "pose": "comemorando", "posicao": "direita", "fala": "Agora eu sei!"}
+      "visual": {
+        "tipo": "personagem",
+        "pose": "ensinando",
+        "posicao": "direita",
+        "fala": "Agora eu sei!"
+      }
     }
   ],
   "metadados": {
@@ -99,10 +143,20 @@
       "O truque do supermercado que você nunca percebeu"
     ],
     "descricao": "Vídeo de exemplo do estúdio Engrenagem.",
-    "tags": ["supermercado", "varejo", "curiosidades", "economia"],
-    "ideias_thumbnail": ["Nino segurando uma caixa de leite gigante com um mapa do mercado ao fundo; texto: 'NÃO É ACASO'"],
+    "tags": [
+      "supermercado",
+      "varejo",
+      "curiosidades",
+      "economia"
+    ],
+    "ideias_thumbnail": [
+      "O mascote segurando uma caixa de leite gigante com um mapa do mercado ao fundo; texto: 'NÃO É ACASO'"
+    ],
     "fontes": [
-      {"titulo": "POPAI 2012 Shopper Engagement Study (76% das decisões na loja) — VERIFICAR antes de publicar", "url": "https://example.com/verificar"}
+      {
+        "titulo": "POPAI 2012 Shopper Engagement Study (76% das decisões na loja) — VERIFICAR antes de publicar",
+        "url": "https://example.com/verificar"
+      }
     ]
   }
 }

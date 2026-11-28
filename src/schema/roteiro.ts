@@ -19,10 +19,34 @@ export const asset = z.object({
   arquivo: z.string().optional(),
   /** Crédito exigido pela fonte (ex.: fotógrafo do Pexels). */
   credito: z.string().optional(),
+  /** Tipo de mídia esperado (para buscar vídeo em vez de foto no Pexels, por exemplo). */
+  midia: z.enum(['imagem', 'video']).optional(),
 });
 export type Asset = z.infer<typeof asset>;
 
 const cor = z.enum(['tinta', 'laranja', 'mostarda', 'ceu', 'verde']);
+
+/** Efeitos aplicados a uma imagem ou vídeo. */
+export const efeitos = z.object({
+  /** Desfoque em pixels (0 = nítido). */
+  desfoque: z.number().min(0).max(40).optional(),
+  /** Escala de cinza (preto e branco). */
+  pb: z.boolean().optional(),
+  /** Escurecer: 0 = normal, 0.8 = bem escuro. */
+  escurecer: z.number().min(0).max(0.9).optional(),
+});
+export type Efeitos = z.infer<typeof efeitos>;
+
+/** Poses do mascote. Nomes antigos (do primeiro personagem) são convertidos automaticamente. */
+export const POSES = ['ensinando', 'espantado', 'preocupado', 'irritado', 'cinico'] as const;
+const POSES_ANTIGAS: Record<string, (typeof POSES)[number]> = {
+  parado: 'cinico',
+  apontando: 'ensinando',
+  pensando: 'preocupado',
+  surpreso: 'espantado',
+  comemorando: 'ensinando',
+};
+const pose = z.preprocess((v) => (typeof v === 'string' && v in POSES_ANTIGAS ? POSES_ANTIGAS[v] : v), z.enum(POSES));
 
 export const visual = z.discriminatedUnion('tipo', [
   z.object({
@@ -35,7 +59,7 @@ export const visual = z.discriminatedUnion('tipo', [
   }),
   z.object({
     tipo: z.literal('personagem'),
-    pose: z.enum(['parado', 'apontando', 'pensando', 'surpreso', 'comemorando']),
+    pose,
     posicao: z.enum(['esquerda', 'centro', 'direita']).default('centro'),
     fala: z.string().optional(),
     /** Ilustração que aparece ao lado do personagem (ex.: um livro gigante). */
@@ -45,10 +69,12 @@ export const visual = z.discriminatedUnion('tipo', [
     tipo: z.literal('imagem'),
     asset,
     movimento: z.enum(['zoom_in', 'zoom_out', 'pan_esquerda', 'pan_direita', 'flutuar']).default('zoom_in'),
+    efeitos: efeitos.optional(),
   }),
   z.object({
     tipo: z.literal('video'),
     asset,
+    efeitos: efeitos.optional(),
   }),
   z.object({
     tipo: z.literal('card_manchete'),
@@ -60,6 +86,8 @@ export const visual = z.discriminatedUnion('tipo', [
     /** Link da notícia real. Obrigatório: o canal nunca inventa manchete. */
     url: z.string().url(),
     imagem: asset.optional(),
+    /** Vídeo ou imagem atrás do card (no lugar do fundo escuro), com efeitos. */
+    fundo: z.object({asset, efeitos: efeitos.optional()}).optional(),
   }),
   z.object({
     tipo: z.literal('comparacao'),

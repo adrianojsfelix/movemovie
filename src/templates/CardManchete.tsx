@@ -3,6 +3,7 @@ import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from
 import {cores, fontes} from '../brand/theme';
 import {AcabamentoDocumental} from '../components/Papel';
 import {MidiaAsset} from '../components/Projeto';
+import {EFEITOS_FUNDO_CARD, escalaDesfoque, filtroCss} from '../components/efeitos';
 import type {Visual} from '../schema/roteiro';
 
 type Props = Extract<Visual, {tipo: 'card_manchete'}>;
@@ -29,7 +30,7 @@ function bordaRasgada(largura: number, altura: number, semente: number): string 
  * Card de manchete REAL: veículo, manchete com marca-texto animado, data e domínio da fonte.
  * O roteiro precisa trazer a URL da notícia; o canal nunca inventa manchetes.
  */
-export const CardManchete: React.FC<Props> = ({veiculo, manchete, destaque, data, url, imagem}) => {
+export const CardManchete: React.FC<Props> = ({veiculo, manchete, destaque, data, url, imagem, fundo}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const entrada = spring({frame, fps, config: {damping: 15, stiffness: 90}});
@@ -49,8 +50,14 @@ export const CardManchete: React.FC<Props> = ({veiculo, manchete, destaque, data
     // mantém a URL crua
   }
 
+  const efeitosFundo = fundo?.efeitos ?? EFEITOS_FUNDO_CARD;
   return (
     <AbsoluteFill style={{backgroundColor: cores.noite}}>
+      {fundo ? (
+        <AbsoluteFill style={{transform: `scale(${interpolate(frame, [0, 300], [1.06, 1.14]) * escalaDesfoque(efeitosFundo)})`, filter: filtroCss(efeitosFundo)}}>
+          <MidiaAsset asset={fundo.asset} modo="documental" style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        </AbsoluteFill>
+      ) : null}
       <AbsoluteFill style={{justifyContent: 'center', alignItems: 'center'}}>
         <div
           style={{

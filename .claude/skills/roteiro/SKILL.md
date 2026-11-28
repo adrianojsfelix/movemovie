@@ -38,13 +38,15 @@ antes de escrever, ele é a fonte da verdade.
 
 | Quando a narração… | modo | visual.tipo |
 |---|---|---|
-| fala de "você", sentimentos, dúvidas, reações | ilustrado | `personagem` (pose: parado, apontando, pensando, surpreso, comemorando) |
+| fala de "você", sentimentos, dúvidas, reações | ilustrado | `personagem` — o mascote. Poses: `ensinando` (explicando, dedo para cima), `espantado` (choque, mãos na cabeça), `preocupado` (falando preocupado), `irritado` (falando com raiva/indignação), `cinico` (sorriso cínico, braços cruzados: ironia, "eu já sabia") |
 | explica um conceito com metáfora (livro gigante, gangorra, prateleira vazia) | ilustrado | `personagem` com `objeto` (gemini) ou `imagem` (gemini) |
 | cita UM número marcante | ilustrado ou documental | `numero_grande` |
 | compara 2–6 valores | ilustrado | `comparacao` |
 | abre um capítulo | ilustrado | `titulo_capitulo` |
-| fala de um lugar, empresa, evento real, pessoas reais | documental | `imagem` (pexels) ou `video` (pexels) |
-| cita uma notícia | documental | `card_manchete` — **só notícia real, com `url`** |
+| fala de um lugar, empresa, evento real, pessoas reais | documental | `imagem` (pexels) ou `video` (pexels); use `efeitos` (`desfoque`, `pb`, `escurecer`) para clima ou para destacar texto por cima |
+| cita uma notícia | documental | `card_manchete` — **só notícia real, com `url`**. Prefira um `fundo` com vídeo do assunto (`{asset: {fonte: pexels, busca, midia: "video"}, efeitos}`); o padrão é desfocado, P&B e escurecido |
+
+Escolha a pose pela emoção da fala: varie entre as cinco, evite repetir a mesma pose em cenas seguidas.
 
 Mistura recomendada: ~60–70% ilustrado, 30–40% documental. Abra com o mais forte visualmente.
 
@@ -54,7 +56,7 @@ Todo asset tem `id` único (`c07-caixa-leite`), `fonte` e:
 - `gemini` → `prompt` em **inglês**, descrevendo só o conteúdo (objeto, cena, composição).
   NÃO descreva estilo, cores ou "flat vector": o estilo do canal é anexado automaticamente
   (`src/brand/theme.ts → estiloGemini`). Sem texto/letras na imagem (o texto entra pelo Remotion).
-  Para `objeto` ao lado do Nino: um único objeto isolado.
+  Para `objeto` ao lado do mascote: um único objeto isolado.
 - `pexels` → `busca` em **inglês**, 2–5 palavras concretas ("container ship port aerial").
 - `arquivo` → o usuário vai fornecer; descreva em `prompt` o que deve ser.
 Prefira templates (número, comparação, personagem) a gerar imagem: mais barato e consistente.

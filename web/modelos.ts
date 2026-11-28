@@ -1,8 +1,9 @@
 import type {Asset, Cena, Roteiro, Visual} from '../src/schema/roteiro';
 import {temporizar} from '../src/tempo';
+import {assetsDoVisual} from '../src/assets';
 
 export const TIPOS_VISUAL: {tipo: Visual['tipo']; nome: string; icone: string}[] = [
-  {tipo: 'personagem', nome: 'Personagem (Nino)', icone: '🙂'},
+  {tipo: 'personagem', nome: 'Mascote', icone: '🙂'},
   {tipo: 'imagem', nome: 'Imagem / ilustração', icone: '🖼'},
   {tipo: 'video', nome: 'Vídeo de arquivo', icone: '🎞'},
   {tipo: 'numero_grande', nome: 'Número grande', icone: '#'},
@@ -21,7 +22,7 @@ export function novoAsset(cenaId: string, sufixo: string, fonte: Asset['fonte'])
 export function visualPadrao(tipo: Visual['tipo'], cena: Cena): Visual {
   switch (tipo) {
     case 'personagem':
-      return {tipo, pose: 'parado', posicao: 'centro'};
+      return {tipo, pose: 'ensinando', posicao: 'centro'};
     case 'imagem':
       return {tipo, asset: novoAsset(cena.id, 'img', cena.modo === 'documental' ? 'pexels' : 'gemini'), movimento: 'zoom_in'};
     case 'video':
@@ -50,7 +51,7 @@ export function novaCena(roteiro: Roteiro, base?: Cena): Cena {
     capitulo: base?.capitulo,
     modo: base?.modo ?? 'ilustrado',
     narracao: 'Nova cena.',
-    visual: {tipo: 'personagem', pose: 'parado', posicao: 'centro'},
+    visual: {tipo: 'personagem', pose: 'ensinando', posicao: 'centro'},
     legenda: true,
   };
   return cena;
@@ -63,16 +64,16 @@ export function duplicarCena(roteiro: Roteiro, cena: Cena): Cena {
   copia.id = id;
   delete copia.tempo;
   delete copia.palavras;
-  for (const chave of ['asset', 'objeto', 'imagem'] as const) {
-    const a = (copia.visual as Record<string, unknown>)[chave] as Asset | undefined;
-    if (a) a.id = a.id.replace(cena.id, id);
+  for (const a of assetsDoVisual(copia.visual)) {
+    a.id = a.id.startsWith(cena.id) ? a.id.replace(cena.id, id) : `${id}-${a.id}`;
+    delete a.arquivo;
+    delete a.credito;
   }
   return copia;
 }
 
 export function assetsDaCena(cena: Cena): Asset[] {
-  const v = cena.visual as Record<string, unknown>;
-  return (['asset', 'objeto', 'imagem'] as const).map((k) => v[k] as Asset | undefined).filter((a): a is Asset => Boolean(a));
+  return assetsDoVisual(cena.visual);
 }
 
 export function estatisticas(roteiro: Roteiro) {

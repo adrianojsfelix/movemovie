@@ -1,5 +1,6 @@
 import React, {useRef} from 'react';
-import type {Asset, Cena, Roteiro, Visual} from '../../src/schema/roteiro';
+import {POSES, type Asset, type Cena, type Efeitos, type Roteiro, type Visual} from '../../src/schema/roteiro';
+import {EFEITOS_FUNDO_CARD} from '../../src/components/efeitos';
 import {urlArquivo, type Config} from '../api';
 import {TIPOS_VISUAL, novoAsset, visualPadrao} from '../modelos';
 import {AcoesManuais} from './CentralAssets';
@@ -17,7 +18,13 @@ type Props = {
 };
 
 const CORES = ['laranja', 'mostarda', 'ceu', 'verde', 'tinta'] as const;
-const POSES = ['parado', 'apontando', 'pensando', 'surpreso', 'comemorando'] as const;
+const NOMES_POSE: Record<(typeof POSES)[number], string> = {
+  ensinando: 'Ensinando (dedo para cima)',
+  espantado: 'Espantado (mãos na cabeça)',
+  preocupado: 'Falando preocupado',
+  irritado: 'Falando irritado',
+  cinico: 'Sorriso cínico (braços cruzados)',
+};
 
 /** Campo de texto que remove a chave quando fica vazio (para campos opcionais). */
 const opcional = (v: string) => (v === '' ? undefined : v);
@@ -120,10 +127,12 @@ export const Inspetor: React.FC<Props> = (p) => {
           <>
             <div className="linha">
               <label className="campo">
-                <span>Pose do Nino</span>
+                <span>Pose do mascote</span>
                 <select value={v.pose} onChange={(e) => mudarVisual({pose: e.target.value as typeof v.pose})}>
                   {POSES.map((x) => (
-                    <option key={x}>{x}</option>
+                    <option key={x} value={x}>
+                      {NOMES_POSE[x]}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -141,7 +150,7 @@ export const Inspetor: React.FC<Props> = (p) => {
               <input value={v.fala ?? ''} onChange={(e) => mudarVisual({fala: opcional(e.target.value)})} />
             </label>
             {v.objeto ? (
-              <EditorAsset {...p} rotulo="Objeto ao lado do Nino" asset={v.objeto} onAsset={(a) => mudarVisual({objeto: a})} onRemover={() => mudarVisual({objeto: undefined})} />
+              <EditorAsset {...p} rotulo="Objeto ao lado do mascote" asset={v.objeto} onAsset={(a) => mudarVisual({objeto: a})} onRemover={() => mudarVisual({objeto: undefined})} />
             ) : (
               <button className="btn pequeno" onClick={() => mudarVisual({objeto: novoAsset(cena.id, 'objeto', 'gemini')})}>
                 + Objeto ilustrado ao lado
@@ -163,10 +172,16 @@ export const Inspetor: React.FC<Props> = (p) => {
               </select>
             </label>
             <EditorAsset {...p} rotulo="Imagem" asset={v.asset} onAsset={(a) => mudarVisual({asset: a})} />
+            <EditorEfeitos valor={v.efeitos} onMudar={(efeitos) => mudarVisual({efeitos})} />
           </>
         ) : null}
 
-        {v.tipo === 'video' ? <EditorAsset {...p} rotulo="Clipe" asset={v.asset} video onAsset={(a) => mudarVisual({asset: a})} /> : null}
+        {v.tipo === 'video' ? (
+          <>
+            <EditorAsset {...p} rotulo="Clipe" asset={v.asset} video onAsset={(a) => mudarVisual({asset: a})} />
+            <EditorEfeitos valor={v.efeitos} onMudar={(efeitos) => mudarVisual({efeitos})} />
+          </>
+        ) : null}
 
         {v.tipo === 'numero_grande' ? (
           <>
@@ -266,6 +281,37 @@ export const Inspetor: React.FC<Props> = (p) => {
                 + Foto no card
               </button>
             )}
+            <div style={{height: 10}} />
+            {v.fundo ? (
+              <>
+                <label className="campo" style={{marginTop: 8}}>
+                  <span>Fundo do card</span>
+                  <select
+                    value={v.fundo.asset.midia ?? 'video'}
+                    onChange={(e) => mudarVisual({fundo: {...v.fundo!, asset: {...v.fundo!.asset, midia: e.target.value as 'video' | 'imagem'}}})}
+                  >
+                    <option value="video">Vídeo</option>
+                    <option value="imagem">Imagem</option>
+                  </select>
+                </label>
+                <EditorAsset
+                  {...p}
+                  rotulo="Fundo atrás do card"
+                  asset={v.fundo.asset}
+                  video={v.fundo.asset.midia !== 'imagem'}
+                  onAsset={(a) => mudarVisual({fundo: {...v.fundo!, asset: a}})}
+                  onRemover={() => mudarVisual({fundo: undefined})}
+                />
+                <EditorEfeitos valor={v.fundo.efeitos ?? EFEITOS_FUNDO_CARD} onMudar={(efeitos) => mudarVisual({fundo: {...v.fundo!, efeitos}})} />
+              </>
+            ) : (
+              <button
+                className="btn pequeno"
+                onClick={() => mudarVisual({fundo: {asset: {...novoAsset(cena.id, 'fundo', 'pexels'), midia: 'video'}, efeitos: EFEITOS_FUNDO_CARD}})}
+              >
+                + Vídeo ou imagem de fundo
+              </button>
+            )}
           </>
         ) : null}
 
@@ -283,6 +329,39 @@ export const Inspetor: React.FC<Props> = (p) => {
         ) : null}
       </div>
     </>
+  );
+};
+
+/** Desfoque, preto e branco e escurecer, aplicados à imagem/vídeo da cena. */
+const EditorEfeitos: React.FC<{valor?: Efeitos; onMudar: (e: Efeitos | undefined) => void}> = ({valor, onMudar}) => {
+  const e = valor ?? {};
+  const mudar = (parcial: Efeitos) => {
+    const novo = {...e, ...parcial};
+    const vazio = !novo.desfoque && !novo.pb && !novo.escurecer;
+    onMudar(vazio ? undefined : novo);
+  };
+  return (
+    <div className="cartao-asset" style={{marginTop: 10}}>
+      <h3 style={{fontSize: 11, margin: '0 0 10px', textTransform: 'uppercase', letterSpacing: 0.8, color: 'var(--texto-2)'}}>Efeitos</h3>
+      <label className="campo">
+        <span>Desfoque · {e.desfoque ?? 0}px</span>
+        <input type="range" min={0} max={30} value={e.desfoque ?? 0} onChange={(ev) => mudar({desfoque: Number(ev.target.value) || undefined})} />
+      </label>
+      <label className="campo">
+        <span>Escurecer · {Math.round((e.escurecer ?? 0) * 100)}%</span>
+        <input
+          type="range"
+          min={0}
+          max={80}
+          value={Math.round((e.escurecer ?? 0) * 100)}
+          onChange={(ev) => mudar({escurecer: Number(ev.target.value) / 100 || undefined})}
+        />
+      </label>
+      <label className="dica" style={{display: 'flex', gap: 8, alignItems: 'center'}}>
+        <input type="checkbox" checked={Boolean(e.pb)} onChange={(ev) => mudar({pb: ev.target.checked || undefined})} />
+        Preto e branco (escala de cinza)
+      </label>
+    </div>
   );
 };
 

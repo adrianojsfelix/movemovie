@@ -2,6 +2,7 @@ import React, {useState} from 'react';
 import type {Asset, Roteiro} from '../../src/schema/roteiro';
 import {linkPexels, montarPromptImagem} from '../../src/brand/prompts';
 import {copiar, urlArquivo} from '../api';
+import {assetsDoVisual, ehVideo} from '../../src/assets';
 import {Modal} from './Modal';
 import {useAvisar} from './avisos';
 
@@ -20,10 +21,7 @@ export const CentralAssets: React.FC<{
 }> = ({slug, roteiro, onFechar, onIr, onEnviar}) => {
   const [soPendentes, setSoPendentes] = useState(true);
   const itens: Item[] = roteiro.cenas.flatMap((c) =>
-    (['asset', 'objeto', 'imagem'] as const)
-      .map((k) => (c.visual as Record<string, unknown>)[k] as Asset | undefined)
-      .filter((a): a is Asset => Boolean(a))
-      .map((asset) => ({cenaId: c.id, modo: c.modo, tipo: c.visual.tipo, asset, narracao: c.narracao})),
+    assetsDoVisual(c.visual).map((asset) => ({cenaId: c.id, modo: c.modo, tipo: c.visual.tipo, asset, narracao: c.narracao})),
   );
   const visiveis = soPendentes ? itens.filter((i) => !i.asset.arquivo) : itens;
   const prontos = itens.filter((i) => i.asset.arquivo).length;
@@ -56,7 +54,7 @@ const LinhaAsset: React.FC<{slug: string; item: Item; onIr: (id: string) => void
   const [arrastando, setArrastando] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const {asset} = item;
-  const video = item.tipo === 'video';
+  const video = ehVideo(asset, item.tipo);
 
   const enviar = async (f?: File) => {
     if (!f) return;
@@ -139,8 +137,8 @@ export const AcoesManuais: React.FC<{asset: Asset; modo: 'ilustrado' | 'document
   if (asset.fonte === 'pexels') {
     const busca = asset.busca ?? asset.prompt ?? '';
     return (
-      <a className="btn pequeno" href={linkPexels(busca, tipo === 'video')} target="_blank" rel="noreferrer" style={{textDecoration: 'none'}}>
-        Buscar “{busca}” no Pexels ↗
+      <a className="btn pequeno" href={linkPexels(busca, ehVideo(asset, tipo))} target="_blank" rel="noreferrer" style={{textDecoration: 'none'}}>
+        Buscar “{busca}” no Pexels{ehVideo(asset, tipo) ? ' (vídeos)' : ''} ↗
       </a>
     );
   }

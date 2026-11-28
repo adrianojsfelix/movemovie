@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {assetsDoVisual} from '../src/assets.ts';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const PROJETOS = path.join(RAIZ, 'projetos');
@@ -25,16 +26,11 @@ export function salvarRoteiro(arq, roteiro) {
   fs.writeFileSync(arq, JSON.stringify(roteiro, null, 2) + '\n');
 }
 
-/** Todos os assets citados no roteiro (visual.asset, visual.objeto, visual.imagem). */
+/** Todos os assets citados no roteiro (em qualquer lugar do visual: asset, objeto, imagem, fundo…). */
 export function listarAssets(roteiro) {
-  const lista = [];
-  for (const cena of roteiro.cenas) {
-    for (const chave of ['asset', 'objeto', 'imagem']) {
-      const a = cena.visual?.[chave];
-      if (a && typeof a === 'object') lista.push({cena, asset: a, modo: cena.modo, tipo: cena.visual.tipo});
-    }
-  }
-  return lista;
+  return roteiro.cenas.flatMap((cena) =>
+    assetsDoVisual(cena.visual).map((asset) => ({cena, asset, modo: cena.modo, tipo: cena.visual.tipo})),
+  );
 }
 
 /** Navegador para renderizar: usa o do sistema se existir (ambientes sem acesso ao download do Remotion). */

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {PROJETOS, listarAssets} from './comum.mjs';
 import {montarPromptImagem} from '../src/brand/prompts.ts';
+import {ehVideo} from '../src/assets.ts';
 
 /** Assets que ainda precisam ser gerados (ou todos, com refazer). */
 export function assetsPendentes(roteiro, {apenas, refazer} = {}) {
@@ -80,7 +81,7 @@ async function buscarPexels(projeto, item) {
   if (!chave) throw new Error('PEXELS_API_KEY não definida no .env (grátis em https://www.pexels.com/api/)');
   const busca = item.asset.busca ?? item.asset.prompt;
   if (!busca) throw new Error('asset pexels sem "busca"');
-  const video = item.tipo === 'video';
+  const video = ehVideo(item.asset, item.tipo);
   const url = video
     ? `https://api.pexels.com/videos/search?query=${encodeURIComponent(busca)}&orientation=landscape&size=medium&per_page=5`
     : `https://api.pexels.com/v1/search?query=${encodeURIComponent(busca)}&orientation=landscape&per_page=5`;

@@ -7,7 +7,9 @@ O usuário fala português; responda em PT-BR.
 - Fluxo completo: skill `produzir-video`. Roteiro: skill `roteiro`. Ideias: skill `pauta`.
 - Formato do roteiro (fonte da verdade): `src/schema/roteiro.ts`. Projetos em `projetos/<slug>/`.
 - Identidade visual (cores, fontes, estilo dos prompts do Gemini): `src/brand/theme.ts`.
-- Templates de cena: `src/templates/`. Personagem Nino (SVG animado): `src/components/Nino.tsx`.
+- Templates de cena: `src/templates/`. Mascote: imagens por pose em `projetos/_mascote/<pose>.png` (fundo
+  transparente), animadas em `src/components/Mascote.tsx`. Recorte de uma folha com fundo verde:
+  `scripts/recortar-mascote.py`. Efeitos (desfoque, P&B, escurecer): `src/components/efeitos.ts`.
 - Novo tipo de visual = adicionar no schema + criar template + incluir no switch de `src/Video.tsx`
   + documentar na tabela da skill `roteiro`.
 - Plataforma web: `npm run app` (servidor em `servidor/`, interface em `web/`, lógica em `nucleo/`).

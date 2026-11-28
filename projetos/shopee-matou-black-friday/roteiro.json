@@ -73,7 +73,20 @@
         "manchete": "Shopee bate recordes no 11.11 e mais que dobra vendas sobre a Black Friday de 2025",
         "destaque": "mais que dobra vendas",
         "data": "nov. 2026",
-        "url": "https://www.ecommercebrasil.com.br/noticias/shopee-recorde-11-11-vendas-black-friday"
+        "url": "https://www.ecommercebrasil.com.br/noticias/shopee-recorde-11-11-vendas-black-friday",
+        "fundo": {
+          "asset": {
+            "id": "c03-fundo",
+            "fonte": "pexels",
+            "busca": "online shopping delivery packages",
+            "midia": "video"
+          },
+          "efeitos": {
+            "desfoque": 8,
+            "pb": true,
+            "escurecer": 0.45
+          }
+        }
       },
       "legenda": true
     },
@@ -84,7 +97,7 @@
       "narracao": "Então a pergunta é: a Shopee matou a Black Friday?",
       "visual": {
         "tipo": "personagem",
-        "pose": "surpreso",
+        "pose": "espantado",
         "posicao": "centro",
         "objeto": {
           "id": "c04-caixao",
@@ -102,7 +115,7 @@
       "narracao": "Pra responder, a gente precisa voltar até uma universidade na China, uma piada entre estudantes solteiros, e um dos maiores truques de marketing da história.",
       "visual": {
         "tipo": "personagem",
-        "pose": "pensando",
+        "pose": "ensinando",
         "posicao": "esquerda"
       },
       "legenda": true,
@@ -144,7 +157,7 @@
       "narracao": "A história mais contada diz que, nos anos noventa, estudantes de Nanjing, na China, criaram o Dia dos Solteiros. Uma brincadeira: em vez de lamentar a solidão, comemorar.",
       "visual": {
         "tipo": "personagem",
-        "pose": "comemorando",
+        "pose": "ensinando",
         "posicao": "direita",
         "objeto": {
           "id": "c08-festa-solteiros",
@@ -178,7 +191,7 @@
       "narracao": "Se você está sozinho, quem vai te dar presente? Você mesmo. Então compre.",
       "visual": {
         "tipo": "personagem",
-        "pose": "apontando",
+        "pose": "cinico",
         "posicao": "esquerda",
         "objeto": {
           "id": "c10-presente",
@@ -269,7 +282,7 @@
       "narracao": "E guarda essa ideia, porque ela vai voltar. Mas antes, a gente precisa falar da data que todo mundo achava que mandava no jogo.",
       "visual": {
         "tipo": "personagem",
-        "pose": "parado",
+        "pose": "ensinando",
         "posicao": "direita"
       },
       "legenda": true
@@ -340,7 +353,7 @@
       "narracao": "E logo na estreia, muita gente se sentiu enganada. Nasceu o apelido que ficou: Black Fraude.",
       "visual": {
         "tipo": "personagem",
-        "pose": "surpreso",
+        "pose": "irritado",
         "posicao": "esquerda",
         "fala": "Black... Fraude?"
       },
@@ -386,7 +399,7 @@
       "narracao": "Pensa no que isso faz com a sua cabeça. Se você não confia no desconto, você não espera aquele dia. Você compra quando aparecer uma oportunidade melhor.",
       "visual": {
         "tipo": "personagem",
-        "pose": "pensando",
+        "pose": "preocupado",
         "posicao": "centro"
       },
       "legenda": true
@@ -398,7 +411,7 @@
       "narracao": "E foi exatamente nessa brecha que alguém entrou. Não com um dia de promoção. Com doze.",
       "visual": {
         "tipo": "personagem",
-        "pose": "apontando",
+        "pose": "cinico",
         "posicao": "direita"
       },
       "legenda": true,
@@ -477,7 +490,7 @@
       "narracao": "Todo mês tem um dia de cupom. Todo mês o aplicativo te lembra que amanhã é dia de promoção.",
       "visual": {
         "tipo": "personagem",
-        "pose": "parado",
+        "pose": "ensinando",
         "posicao": "esquerda",
         "objeto": {
           "id": "c28-celular-notificacao",
@@ -553,7 +566,20 @@
             "texto": "30",
             "cor": "laranja"
           }
-        ]
+        ],
+        "fundo": {
+          "asset": {
+            "id": "c32-fundo",
+            "fonte": "pexels",
+            "busca": "logistics warehouse aerial",
+            "midia": "video"
+          },
+          "efeitos": {
+            "desfoque": 8,
+            "pb": true,
+            "escurecer": 0.45
+          }
+        }
       },
       "legenda": true,
       "texto_tela": "CENTROS DE DISTRIBUIÇÃO"
@@ -569,7 +595,20 @@
         "manchete": "Shopee inaugura 4 centros de distribuição e mira 11.11, Black Friday e Natal no Brasil",
         "destaque": "mira 11.11",
         "data": "2026",
-        "url": "https://bpmoney.com.br/negocios/shopee-abre-4-centros-distribuicao-black-friday-natal/"
+        "url": "https://bpmoney.com.br/negocios/shopee-abre-4-centros-distribuicao-black-friday-natal/",
+        "fundo": {
+          "asset": {
+            "id": "c33-fundo",
+            "fonte": "pexels",
+            "busca": "logistics warehouse aerial",
+            "midia": "video"
+          },
+          "efeitos": {
+            "desfoque": 8,
+            "pb": true,
+            "escurecer": 0.45
+          }
+        }
       },
       "legenda": true
     },
@@ -580,7 +619,7 @@
       "narracao": "O resultado veio neste ano: o onze do onze foi o maior dia da história da Shopee no Brasil. Recorde de pedidos, de itens vendidos e de usuários.",
       "visual": {
         "tipo": "personagem",
-        "pose": "comemorando",
+        "pose": "espantado",
         "posicao": "centro"
       },
       "legenda": true,
@@ -608,7 +647,7 @@
       "narracao": "Então pronto, caso encerrado? A Shopee matou a Black Friday? Calma. Os números do mercado inteiro contam uma história mais interessante.",
       "visual": {
         "tipo": "personagem",
-        "pose": "pensando",
+        "pose": "cinico",
         "posicao": "direita"
       },
       "legenda": true,
@@ -689,7 +728,7 @@
       "narracao": "Uma data que nem existia no calendário brasileiro já vale, por dia, o mesmo que a maior data do varejo.",
       "visual": {
         "tipo": "personagem",
-        "pose": "surpreso",
+        "pose": "espantado",
         "posicao": "centro"
       },
       "legenda": true
@@ -734,7 +773,7 @@
       "narracao": "Então a resposta é: a Shopee não matou a Black Friday. Ela matou uma ideia. A de que existe um único dia do ano pra comprar barato.",
       "visual": {
         "tipo": "personagem",
-        "pose": "apontando",
+        "pose": "ensinando",
         "posicao": "esquerda"
       },
       "legenda": true,
@@ -777,7 +816,7 @@
       "narracao": "Lembra do Alibaba? O motivo pra comprar foi inventado. As datas duplas fazem o mesmo, doze vezes por ano.",
       "visual": {
         "tipo": "personagem",
-        "pose": "pensando",
+        "pose": "cinico",
         "posicao": "centro"
       },
       "legenda": true
@@ -806,7 +845,7 @@
       "narracao": "Três defesas simples. Primeira: olhe o histórico de preço do produto antes de comprar.",
       "visual": {
         "tipo": "personagem",
-        "pose": "apontando",
+        "pose": "ensinando",
         "posicao": "esquerda",
         "objeto": {
           "id": "c49-grafico-preco",
@@ -824,7 +863,7 @@
       "narracao": "Segunda: some o frete. Desconto que some no frete não é desconto.",
       "visual": {
         "tipo": "personagem",
-        "pose": "parado",
+        "pose": "irritado",
         "posicao": "direita",
         "objeto": {
           "id": "c50-caminhao",
@@ -842,7 +881,7 @@
       "narracao": "Terceira: tenha a lista antes da data. Se não estava na lista, a promoção comprou você, e não o contrário.",
       "visual": {
         "tipo": "personagem",
-        "pose": "comemorando",
+        "pose": "ensinando",
         "posicao": "centro",
         "fala": "Lista primeiro!"
       },
@@ -856,7 +895,7 @@
       "narracao": "No fim, a Shopee entendeu algo que a Black Friday esqueceu: desconto não é sobre um dia. É sobre confiança e costume.",
       "visual": {
         "tipo": "personagem",
-        "pose": "parado",
+        "pose": "ensinando",
         "posicao": "centro"
       },
       "legenda": true
@@ -884,7 +923,7 @@
       "narracao": "Se esse vídeo te fez enxergar as engrenagens por trás do desconto, se inscreve no canal. Toda semana tem mais uma.",
       "visual": {
         "tipo": "personagem",
-        "pose": "comemorando",
+        "pose": "cinico",
         "posicao": "centro"
       },
       "legenda": true,
@@ -915,7 +954,7 @@
     ],
     "ideias_thumbnail": [
       "Uma sacola preta escrita BLACK FRIDAY dentro de um caixão, com um 11.11 laranja gigante ao lado; texto: 'MORREU?'",
-      "Nino chocado olhando o celular com 11.11 na tela, e um calendário de novembro rasgado atrás",
+      "O mascote espantado (mãos na cabeça) olhando o celular com 11.11 na tela, e um calendário de novembro rasgado atrás",
       "Gráfico simples: barra 'Black Friday' pequena x barra '11.11' enorme, com 2× em destaque"
     ],
     "fontes": [

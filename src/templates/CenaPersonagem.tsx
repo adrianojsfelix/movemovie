@@ -2,21 +2,21 @@ import React from 'react';
 import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {cores, fontes} from '../brand/theme';
 import {Papel} from '../components/Papel';
-import {Nino} from '../components/Nino';
+import {Mascote} from '../components/Mascote';
 import {MidiaAsset} from '../components/Projeto';
 import type {Visual} from '../schema/roteiro';
 
 type Props = Extract<Visual, {tipo: 'personagem'}>;
 
-/** Nino em cena, opcionalmente com um objeto ilustrado (Gemini) ao lado e um balão de fala. */
+/** O mascote em cena, opcionalmente com um objeto ilustrado (Gemini) ao lado e um balão de fala. */
 export const CenaPersonagem: React.FC<Props> = ({pose, posicao = 'centro', fala, objeto}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const temObjeto = Boolean(objeto);
   const lado = temObjeto && posicao === 'centro' ? 'esquerda' : posicao;
-  const xNino = lado === 'esquerda' ? '-28%' : lado === 'direita' ? '28%' : '0%';
-  // Nino sempre aponta/olha para o centro da tela
-  const espelhar = lado === 'direita';
+  const xMascote = lado === 'esquerda' ? '-28%' : lado === 'direita' ? '28%' : '0%';
+  // O balão fica do lado de dentro da tela
+  const balaoAEsquerda = lado === 'direita';
 
   const objEntrada = spring({frame: frame - 8, fps, config: {damping: 12, stiffness: 110}});
   const flutua = Math.sin(frame / 18) * 10;
@@ -32,17 +32,17 @@ export const CenaPersonagem: React.FC<Props> = ({pose, posicao = 'centro', fala,
           </div>
         </AbsoluteFill>
       ) : null}
-      <AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 150, transform: `translateX(${xNino})`}}>
-        <Nino pose={pose} altura={720} espelhar={espelhar} />
+      <AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 175, transform: `translateX(${xMascote})`}}>
+        <Mascote pose={pose} altura={650} />
       </AbsoluteFill>
       {fala ? (
-        <AbsoluteFill style={{transform: `translateX(${xNino})`, alignItems: 'center'}}>
+        <AbsoluteFill style={{transform: `translateX(${xMascote})`, alignItems: 'center'}}>
           <div
             style={{
               position: 'absolute',
-              top: 250, // abaixo do texto de impacto, ao lado da cabeça do Nino
-              left: espelhar ? undefined : '52%',
-              right: espelhar ? '52%' : undefined,
+              top: 270, // abaixo do texto de impacto, ao lado da cabeça do mascote
+              left: balaoAEsquerda ? undefined : 'calc(50% + 110px)',
+              right: balaoAEsquerda ? 'calc(50% + 110px)' : undefined,
               maxWidth: 560,
               padding: '26px 34px',
               background: cores.branco,
