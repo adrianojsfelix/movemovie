@@ -95,6 +95,14 @@ Para trocar o mascote, substitua esses arquivos. Se você tiver uma folha com as
 em fundo verde, `scripts/recortar-mascote.py` recorta e alinha (precisa de Python com numpy, scipy e Pillow;
 os centros das poses estão no início do script).
 
+## Efeitos sonoros
+
+Os sons entram sozinhos, de acordo com o que acontece na tela: whoosh nas transições, pop e clique
+quando elementos aparecem, papel e marca-texto no card de manchete, impacto nos capítulos, sino nos
+números grandes, e sons de saída. Volume e liga/desliga ficam no inspetor ("Efeitos sonoros").
+Os arquivos estão em `projetos/_sons/` (sintetizados por `scripts/gerar-sons.py`): para trocar um som,
+substitua o `.wav` mantendo o nome.
+
 ## Estrutura
 
 ```

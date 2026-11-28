@@ -4,7 +4,8 @@ import './brand/fonts';
 import {cores} from './brand/theme';
 import type {Roteiro} from './schema/roteiro';
 import {temporizar, type CenaTemporizada} from './tempo';
-import {ProjetoContext, urlAsset} from './components/Projeto';
+import {FRAMES_SAIDA, sonsAtivos, sonsDaCena, volumeSom} from './sons';
+import {ProjetoContext, urlAsset, urlGlobal} from './components/Projeto';
 import {Legenda} from './components/Legenda';
 import {TextoTela} from './components/TextoTela';
 import {BarraCapitulos, type SegmentoCapitulo} from './components/BarraCapitulos';
@@ -23,13 +24,19 @@ export type VideoProps = {
   baseArquivos?: string;
 };
 
-const Visual: React.FC<{cena: CenaTemporizada}> = ({cena}) => {
+const Visual: React.FC<{cena: CenaTemporizada; proxima?: CenaTemporizada}> = ({cena, proxima}) => {
   const v = cena.visual;
   switch (v.tipo) {
     case 'numero_grande':
       return <NumeroGrande {...v} modo={cena.modo} />;
     case 'personagem':
-      return <CenaPersonagem {...v} />;
+      return (
+        <CenaPersonagem
+          {...v}
+          saidaEm={cena.duracaoFrames - FRAMES_SAIDA}
+          sair={!proxima || proxima.visual.tipo !== 'personagem'}
+        />
+      );
     case 'imagem':
       return <CenaImagem {...v} modo={cena.modo} />;
     case 'video':
@@ -72,16 +79,25 @@ export const Video: React.FC<VideoProps> = ({projeto, roteiro, baseArquivos}) =>
   return (
     <ProjetoContext.Provider value={ctx}>
       <AbsoluteFill style={{backgroundColor: cores.noite}}>
-        {cenas.map((cena) => (
+        {cenas.map((cena, i) => (
           <Sequence key={cena.id} from={cena.inicioFrame} durationInFrames={cena.duracaoFrames} name={`${cena.id} · ${cena.visual.tipo}`}>
-            <Visual cena={cena} />
-            {cena.texto_tela ? <TextoTela texto={cena.texto_tela} modo={cena.modo} /> : null}
+            <Visual cena={cena} proxima={cenas[i + 1]} />
+            {cena.texto_tela ? <TextoTela texto={cena.texto_tela} modo={cena.modo} saidaEm={cena.duracaoFrames - FRAMES_SAIDA} /> : null}
             {cena.legenda && cena.visual.tipo !== 'card_manchete' && cena.visual.tipo !== 'titulo_capitulo' ? (
               <Legenda palavras={cena.palavrasRel} modo={cena.modo} />
             ) : null}
             <BarraCapitulosRelativa segmentos={segmentos} offset={cena.inicioFrame} escuro={cena.modo === 'documental'} />
           </Sequence>
         ))}
+        {sonsAtivos(roteiro)
+          ? cenas.flatMap((cena, i) =>
+              sonsDaCena(cena, cenas[i - 1], cenas[i + 1]).map((som, j) => (
+                <Sequence key={`${cena.id}-som-${j}`} from={cena.inicioFrame + som.frame} durationInFrames={40} name={`♪ ${som.som}`} layout="none">
+                  <Audio src={urlGlobal(ctx, `_sons/${som.som}.wav`)} volume={volumeSom(roteiro, som.volume)} />
+                </Sequence>
+              )),
+            )
+          : null}
         {roteiro.narracao ? <Audio src={urlAsset(ctx, roteiro.narracao.arquivo)} /> : null}
         {roteiro.musica ? <Audio src={urlAsset(ctx, roteiro.musica.arquivo)} volume={roteiro.musica.volume} loop /> : null}
       </AbsoluteFill>

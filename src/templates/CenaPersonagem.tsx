@@ -6,10 +6,15 @@ import {Mascote} from '../components/Mascote';
 import {MidiaAsset} from '../components/Projeto';
 import type {Visual} from '../schema/roteiro';
 
-type Props = Extract<Visual, {tipo: 'personagem'}>;
+type Props = Extract<Visual, {tipo: 'personagem'}> & {
+  /** Frame em que os elementos começam a sair. */
+  saidaEm?: number;
+  /** O mascote sai de cena (a próxima cena não tem mascote). */
+  sair?: boolean;
+};
 
 /** O mascote em cena, opcionalmente com um objeto ilustrado (Gemini) ao lado e um balão de fala. */
-export const CenaPersonagem: React.FC<Props> = ({pose, posicao = 'centro', fala, objeto}) => {
+export const CenaPersonagem: React.FC<Props> = ({pose, posicao = 'centro', fala, objeto, saidaEm, sair}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const temObjeto = Boolean(objeto);
@@ -18,7 +23,9 @@ export const CenaPersonagem: React.FC<Props> = ({pose, posicao = 'centro', fala,
   // O balão fica do lado de dentro da tela
   const balaoAEsquerda = lado === 'direita';
 
-  const objEntrada = spring({frame: frame - 8, fps, config: {damping: 12, stiffness: 110}});
+  const progSaida = saidaEm === undefined ? 0 : interpolate(frame, [saidaEm, saidaEm + 8], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const saiMascote = sair ? progSaida : 0;
+  const objEntrada = spring({frame: frame - 8, fps, config: {damping: 12, stiffness: 110}}) * (1 - progSaida);
   const flutua = Math.sin(frame / 18) * 10;
 
   const letras = fala ? Math.floor(interpolate(frame, [10, 10 + fala.length * 1.2], [0, fala.length], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'})) : 0;
@@ -32,7 +39,15 @@ export const CenaPersonagem: React.FC<Props> = ({pose, posicao = 'centro', fala,
           </div>
         </AbsoluteFill>
       ) : null}
-      <AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 175, transform: `translateX(${xMascote})`}}>
+      <AbsoluteFill
+        style={{
+          justifyContent: 'flex-end',
+          alignItems: 'center',
+          paddingBottom: 175,
+          transform: `translateX(${xMascote}) translateY(${saiMascote * 120}px)`,
+          opacity: 1 - saiMascote,
+        }}
+      >
         <Mascote pose={pose} altura={650} />
       </AbsoluteFill>
       {fala ? (
@@ -52,7 +67,8 @@ export const CenaPersonagem: React.FC<Props> = ({pose, posicao = 'centro', fala,
               fontWeight: 800,
               fontSize: 44,
               color: cores.tinta,
-              opacity: frame > 8 ? 1 : 0,
+              opacity: frame > 8 ? 1 - progSaida : 0,
+              transform: `scale(${1 - progSaida * 0.3})`,
             }}
           >
             {fala.slice(0, letras)}

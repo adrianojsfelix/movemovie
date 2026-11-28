@@ -116,6 +116,8 @@ export const cena = z.object({
   /** Texto curto de impacto na tela (2 a 4 palavras). */
   texto_tela: z.string().optional(),
   legenda: z.boolean().default(true),
+  /** Efeitos sonoros desta cena: 'auto' (padrão, escolhidos pelo tipo de cena) ou 'nenhum'. */
+  sons: z.enum(['auto', 'nenhum']).optional(),
   /** Notas para você na hora de gravar (ênfase, pausa...). Não aparecem no vídeo. */
   nota_gravacao: z.string().optional(),
   /** Preenchido pelo sincronizador a partir da sua narração (segundos). */
@@ -133,6 +135,8 @@ export const roteiro = z.object({
   capitulos: z.array(z.object({id: z.string(), titulo: z.string()})).default([]),
   narracao: z.object({arquivo: z.string()}).optional(),
   musica: z.object({arquivo: z.string(), volume: z.number().min(0).max(1).default(0.12)}).optional(),
+  /** Efeitos sonoros automáticos (transições, entradas e saídas de elementos). */
+  sons: z.object({ativo: z.boolean().default(true), volume: z.number().min(0).max(1).default(0.4)}).optional(),
   metadados: z
     .object({
       titulos_youtube: z.array(z.string()).default([]),

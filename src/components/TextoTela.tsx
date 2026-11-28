@@ -1,12 +1,15 @@
 import React from 'react';
-import {AbsoluteFill, spring, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig} from 'remotion';
 import {cores, fontes} from '../brand/theme';
 
 /** Palavra(s) de impacto na tela. Ilustrado: grande no topo. Documental: tarja no canto. */
-export const TextoTela: React.FC<{texto: string; modo: 'ilustrado' | 'documental'}> = ({texto, modo}) => {
+export const TextoTela: React.FC<{texto: string; modo: 'ilustrado' | 'documental'; saidaEm?: number}> = ({texto, modo, saidaEm}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
-  const s = spring({frame: frame - 6, fps, config: {damping: 14, stiffness: 160}});
+  const entrada = spring({frame: frame - 6, fps, config: {damping: 14, stiffness: 160}});
+  // Saída: encolhe e some nos últimos frames da cena
+  const saida = saidaEm === undefined ? 1 : interpolate(frame, [saidaEm, saidaEm + 7], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
+  const s = Math.min(entrada, saida);
 
   if (modo === 'documental') {
     return (

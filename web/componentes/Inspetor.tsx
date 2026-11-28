@@ -111,6 +111,38 @@ export const Inspetor: React.FC<Props> = (p) => {
       </div>
 
       <div className="secao">
+        <h3>Efeitos sonoros</h3>
+        <div className="linha">
+          <label className="campo">
+            <span>Nesta cena</span>
+            <select value={cena.sons ?? 'auto'} onChange={(e) => onMudar((c) => ({...c, sons: e.target.value === 'nenhum' ? 'nenhum' : undefined}))}>
+              <option value="auto">Automáticos</option>
+              <option value="nenhum">Sem efeitos</option>
+            </select>
+          </label>
+          <label className="campo">
+            <span>Vídeo todo · {Math.round((roteiro.sons?.volume ?? 0.4) * 100)}%</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={Math.round((roteiro.sons?.volume ?? 0.4) * 100)}
+              disabled={roteiro.sons?.ativo === false}
+              onChange={(e) => p.onMudarRoteiro((r) => ({...r, sons: {ativo: r.sons?.ativo ?? true, volume: Number(e.target.value) / 100}}))}
+            />
+          </label>
+        </div>
+        <label className="dica" style={{display: 'flex', gap: 8, alignItems: 'center', marginTop: -4}}>
+          <input
+            type="checkbox"
+            checked={roteiro.sons?.ativo !== false}
+            onChange={(e) => p.onMudarRoteiro((r) => ({...r, sons: {ativo: e.target.checked, volume: r.sons?.volume ?? 0.4}}))}
+          />
+          Sons de transição, entrada e saída de elementos (vídeo todo)
+        </label>
+      </div>
+
+      <div className="secao">
         <h3>Visual</h3>
         <label className="campo">
           <span>Tipo</span>

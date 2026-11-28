@@ -52,13 +52,35 @@ export const Editor: React.FC<{
   const roteiro = dados?.roteiro ?? null;
 
   // ───────── Carregar ─────────
-  const carregar = useCallback(async () => {
+  // ───────── Histórico (Ctrl+Z / Ctrl+Shift+Z) ─────────
+  const passado = useRef<Roteiro[]>([]);
+  const futuro = useRef<Roteiro[]>([]);
+  const ultimaEdicao = useRef(0);
+  const [, setVersaoHistorico] = useState(0);
+  const LIMITE_HISTORICO = 100;
+  /** Guarda o estado atual antes de uma mudança. Digitação seguida (< 0,8 s) vira um passo só. */
+  const lembrar = (atual: Roteiro, agrupar: boolean) => {
+    const agora = Date.now();
+    if (!agrupar || agora - ultimaEdicao.current > 800) {
+      passado.current.push(atual);
+      if (passado.current.length > LIMITE_HISTORICO) passado.current.shift();
+      futuro.current = [];
+      setVersaoHistorico((v) => v + 1);
+    }
+    ultimaEdicao.current = agrupar ? agora : 0;
+  };
+
+  const carregar = useCallback(async (opcoes: {historico?: boolean} = {}) => {
     try {
       const d = await api.projeto(slug);
       // Aplica os valores padrão do schema (ex.: legenda = true) para o editor e o player
       const normalizado = schemaRoteiro.safeParse(d.roteiro);
       if (normalizado.success) d.roteiro = normalizado.data;
-      setDados(d);
+      // Mudanças vindas do servidor (Claude, importação, assets) também podem ser desfeitas
+      setDados((antes) => {
+        if (opcoes.historico && antes && JSON.stringify(antes.roteiro) !== JSON.stringify(d.roteiro)) lembrar(antes.roteiro, false);
+        return d;
+      });
       setSelecionada((s) => (s && d.roteiro.cenas.some((c) => c.id === s) ? s : d.roteiro.cenas[0]?.id ?? null));
     } catch (e) {
       avisar((e as Error).message, true);
@@ -84,27 +106,80 @@ export const Editor: React.FC<{
     }
   }, [slug, avisar, onMudouLista]);
 
+  /** Valida e agenda o salvamento de uma versão do roteiro. */
+  const aplicar = useCallback(
+    (novo: Roteiro) => {
+      const v = schemaRoteiro.safeParse(novo);
+      clearTimeout(timerSalvar.current);
+      if (!v.success) {
+        setErrosValidacao(v.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`));
+        setSalvar('invalido');
+        pendente.current = null;
+      } else {
+        setErrosValidacao([]);
+        pendente.current = novo;
+        setSalvar('pendente');
+        timerSalvar.current = setTimeout(gravar, 600);
+      }
+    },
+    [gravar],
+  );
+
+  const desfazer = useCallback(() => {
+    setDados((d) => {
+      const anterior = passado.current.pop();
+      if (!d || !anterior) return d;
+      futuro.current.push(d.roteiro);
+      ultimaEdicao.current = 0;
+      aplicar(anterior);
+      setVersaoHistorico((v) => v + 1);
+      return {...d, roteiro: anterior};
+    });
+  }, [aplicar]);
+
+  const refazer = useCallback(() => {
+    setDados((d) => {
+      const proximo = futuro.current.pop();
+      if (!d || !proximo) return d;
+      passado.current.push(d.roteiro);
+      ultimaEdicao.current = 0;
+      aplicar(proximo);
+      setVersaoHistorico((v) => v + 1);
+      return {...d, roteiro: proximo};
+    });
+  }, [aplicar]);
+
+  // Ctrl+Z desfaz, Ctrl+Shift+Z / Ctrl+Y refaz. Dentro de um campo de texto, vale o desfazer do próprio campo.
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const alvo = e.target as HTMLElement;
+      if (['INPUT', 'TEXTAREA'].includes(alvo.tagName) || alvo.isContentEditable) return;
+      const k = e.key.toLowerCase();
+      if (k === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        desfazer();
+      } else if ((k === 'z' && e.shiftKey) || k === 'y') {
+        e.preventDefault();
+        refazer();
+      }
+    };
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, [desfazer, refazer]);
+
   const atualizarRoteiro = useCallback(
-    (mudar: (r: Roteiro) => Roteiro) => {
+    (mudar: (r: Roteiro) => Roteiro, {agrupar = true}: {agrupar?: boolean} = {}) => {
       setDados((d) => {
         if (!d) return d;
         const novo = mudar(d.roteiro);
-        const v = schemaRoteiro.safeParse(novo);
-        clearTimeout(timerSalvar.current);
-        if (!v.success) {
-          setErrosValidacao(v.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`));
-          setSalvar('invalido');
-          pendente.current = null;
-        } else {
-          setErrosValidacao([]);
-          pendente.current = novo;
-          setSalvar('pendente');
-          timerSalvar.current = setTimeout(gravar, 600);
-        }
+        if (novo === d.roteiro) return d;
+        lembrar(d.roteiro, agrupar);
+        aplicar(novo);
         return {...d, roteiro: novo};
       });
     },
-    [gravar],
+    [aplicar],
   );
 
   const atualizarCena = useCallback(
@@ -124,7 +199,7 @@ export const Editor: React.FC<{
       const final = await acompanhar(id, (t) => setTarefas((m) => ({...m, [t.tipo]: t})));
       if (final.estado === 'erro') avisar(`${NOMES_TAREFA[final.tipo]}: ${final.erro}`, true);
       else if (final.resultado?.resumo) avisar(final.resultado.resumo);
-      if (final.tipo !== 'render') await carregar();
+      if (final.tipo !== 'render') await carregar({historico: true});
       else setDados((d) => (d && final.resultado?.url ? {...d, video: {url: final.resultado.url, data: Date.now()}} : d));
       onMudouLista();
       setTimeout(() => setTarefas((m) => (m[final.tipo]?.id === final.id ? {...m, [final.tipo]: undefined} : m)), 4000);
@@ -216,6 +291,14 @@ export const Editor: React.FC<{
     <div className="editor">
       <header className="topo">
         <h1 title={roteiro.titulo}>{roteiro.titulo}</h1>
+        <div className="linha" style={{gap: 2}}>
+          <button className="btn fantasma pequeno" onClick={desfazer} disabled={!passado.current.length} title="Desfazer (Ctrl+Z)" aria-label="Desfazer">
+            ↶
+          </button>
+          <button className="btn fantasma pequeno" onClick={refazer} disabled={!futuro.current.length} title="Refazer (Ctrl+Shift+Z ou Ctrl+Y)" aria-label="Refazer">
+            ↷
+          </button>
+        </div>
         <span className={`salvo ${salvar === 'invalido' || salvar === 'erro' ? 'erro' : ''}`}>{textoSalvar[salvar]}</span>
         <div className="etapas">
           <span className="etapa" title="Duração estimada (ou real, depois de sincronizar)">
@@ -263,7 +346,7 @@ export const Editor: React.FC<{
             roteiro={roteiro}
             selecionada={selecionada}
             onSelecionar={irPara}
-            onMudar={atualizarRoteiro}
+            onMudar={(mudar) => atualizarRoteiro(mudar, {agrupar: false})}
             onApagarProjeto={async () => {
               if (!confirm(`Mover "${roteiro.titulo}" para a lixeira (projetos/_lixeira)?`)) return;
               await api.apagarProjeto(slug);
@@ -330,7 +413,7 @@ export const Editor: React.FC<{
                   try {
                     await descarregar();
                     await api.enviarAsset(slug, id, arquivo);
-                    await carregar();
+                    await carregar({historico: true});
                     avisar('Arquivo enviado.');
                   } catch (e) {
                     avisar((e as Error).message, true);
@@ -386,7 +469,7 @@ export const Editor: React.FC<{
           onFechar={() => setModal(null)}
           onEnviado={async (transcrever) => {
             setModal(null);
-            await carregar();
+            await carregar({historico: true});
             if (transcrever) iniciar(() => api.sincronizar(slug));
           }}
         />
@@ -409,7 +492,7 @@ export const Editor: React.FC<{
           onFechar={() => setManual(null)}
           onImportado={async () => {
             setManual(null);
-            await carregar();
+            await carregar({historico: true});
             onMudouLista();
           }}
         />
@@ -426,7 +509,7 @@ export const Editor: React.FC<{
           onEnviar={async (id, arquivo) => {
             await descarregar();
             await api.enviarAsset(slug, id, arquivo);
-            await carregar();
+            await carregar({historico: true});
           }}
         />
       ) : null}

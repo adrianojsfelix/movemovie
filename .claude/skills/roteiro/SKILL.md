@@ -46,6 +46,12 @@ antes de escrever, ele é a fonte da verdade.
 | fala de um lugar, empresa, evento real, pessoas reais | documental | `imagem` (pexels) ou `video` (pexels); use `efeitos` (`desfoque`, `pb`, `escurecer`) para clima ou para destacar texto por cima |
 | cita uma notícia | documental | `card_manchete` — **só notícia real, com `url`**. Prefira um `fundo` com vídeo do assunto (`{asset: {fonte: pexels, busca, midia: "video"}, efeitos}`); o padrão é desfocado, P&B e escurecido |
 
+Efeitos sonoros são automáticos (whoosh nas transições de modo e capítulo, pop/clique quando
+elementos entram, papel + marca-texto no card de manchete, impacto no título de capítulo, sino no
+número grande, sons de saída quando texto/balão/mascote saem). Use `"sons": "nenhum"` numa cena em que
+o silêncio dá mais peso (revelação séria, dado chocante). Volume geral em `roteiro.sons.volume`
+(padrão 0.4) e `roteiro.sons.ativo: false` desliga tudo.
+
 Escolha a pose pela emoção da fala: varie entre as cinco, evite repetir a mesma pose em cenas seguidas.
 
 Mistura recomendada: ~60–70% ilustrado, 30–40% documental. Abra com o mais forte visualmente.

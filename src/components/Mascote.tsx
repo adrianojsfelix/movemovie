@@ -7,7 +7,7 @@ import {urlGlobal, useProjeto} from './Projeto';
 export type Pose = (typeof POSES)[number];
 
 /** Proporção das imagens em projetos/_mascote/ (largura / altura). */
-const PROPORCAO = 484 / 1300;
+const PROPORCAO = 542 / 1310;
 
 /**
  * O mascote do canal: uma imagem por pose (projetos/_mascote/<pose>.png, fundo transparente),
