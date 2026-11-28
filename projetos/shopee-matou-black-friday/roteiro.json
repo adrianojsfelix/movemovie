@@ -1,0 +1,980 @@
+{
+  "titulo": "A Shopee matou a Black Friday",
+  "projeto": "shopee-matou-black-friday",
+  "idioma": "pt-BR",
+  "gancho": "Uma data que ninguém comemorava fez a Shopee vender mais que o dobro da Black Friday.",
+  "capitulos": [
+    {
+      "id": "abertura",
+      "titulo": "Abertura"
+    },
+    {
+      "id": "inventado",
+      "titulo": "O dia inventado"
+    },
+    {
+      "id": "fraude",
+      "titulo": "A Black Fraude"
+    },
+    {
+      "id": "plano",
+      "titulo": "O plano da Shopee"
+    },
+    {
+      "id": "virada",
+      "titulo": "Quem morreu de verdade"
+    },
+    {
+      "id": "voce",
+      "titulo": "E você com isso?"
+    }
+  ],
+  "cenas": [
+    {
+      "id": "c01",
+      "capitulo": "abertura",
+      "modo": "documental",
+      "narracao": "No dia onze de novembro, enquanto o Brasil esperava a Black Friday, aconteceu uma coisa estranha.",
+      "visual": {
+        "tipo": "video",
+        "asset": {
+          "id": "c01-celular-compras",
+          "fonte": "pexels",
+          "busca": "person shopping on smartphone night"
+        }
+      },
+      "legenda": true,
+      "nota_gravacao": "Tom de mistério. Devagar."
+    },
+    {
+      "id": "c02",
+      "capitulo": "abertura",
+      "modo": "ilustrado",
+      "narracao": "Uma data que ninguém aqui comemorava fez a Shopee vender mais que o dobro da Black Friday inteira do ano passado.",
+      "visual": {
+        "tipo": "numero_grande",
+        "valor": "2",
+        "rotulo": "as vendas da Black Friday de 2025",
+        "cor": "laranja",
+        "sufixo": "×"
+      },
+      "legenda": true,
+      "texto_tela": "MAIS QUE O DOBRO",
+      "nota_gravacao": "Peso em 'mais que o dobro'."
+    },
+    {
+      "id": "c03",
+      "capitulo": "abertura",
+      "modo": "documental",
+      "narracao": "E isso não é opinião. São os números da própria empresa.",
+      "visual": {
+        "tipo": "card_manchete",
+        "veiculo": "E-Commerce Brasil",
+        "manchete": "Shopee bate recordes no 11.11 e mais que dobra vendas sobre a Black Friday de 2025",
+        "destaque": "mais que dobra vendas",
+        "data": "nov. 2026",
+        "url": "https://www.ecommercebrasil.com.br/noticias/shopee-recorde-11-11-vendas-black-friday"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c04",
+      "capitulo": "abertura",
+      "modo": "ilustrado",
+      "narracao": "Então a pergunta é: a Shopee matou a Black Friday?",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "surpreso",
+        "posicao": "centro",
+        "objeto": {
+          "id": "c04-caixao",
+          "fonte": "gemini",
+          "prompt": "a black shopping bag lying inside a small wooden coffin, cartoon, slightly funny"
+        }
+      },
+      "legenda": true,
+      "texto_tela": "MATOU?"
+    },
+    {
+      "id": "c05",
+      "capitulo": "abertura",
+      "modo": "ilustrado",
+      "narracao": "Pra responder, a gente precisa voltar até uma universidade na China, uma piada entre estudantes solteiros, e um dos maiores truques de marketing da história.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "pensando",
+        "posicao": "esquerda"
+      },
+      "legenda": true,
+      "nota_gravacao": "Ritmo de promessa, crescendo."
+    },
+    {
+      "id": "c06",
+      "capitulo": "inventado",
+      "modo": "ilustrado",
+      "narracao": "Capítulo um: o dia inventado.",
+      "visual": {
+        "tipo": "titulo_capitulo",
+        "numero": 1,
+        "titulo": "O DIA INVENTADO"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c07",
+      "capitulo": "inventado",
+      "modo": "ilustrado",
+      "narracao": "Repara na data: onze do onze. Quatro números um, lado a lado. Quatro pessoas sozinhas.",
+      "visual": {
+        "tipo": "imagem",
+        "asset": {
+          "id": "c07-quatro-uns",
+          "fonte": "gemini",
+          "prompt": "four tall thin standing figures in a row, each one alone, shaped like the number one, minimalist"
+        },
+        "movimento": "flutuar"
+      },
+      "legenda": true,
+      "texto_tela": "11.11"
+    },
+    {
+      "id": "c08",
+      "capitulo": "inventado",
+      "modo": "ilustrado",
+      "narracao": "A história mais contada diz que, nos anos noventa, estudantes de Nanjing, na China, criaram o Dia dos Solteiros. Uma brincadeira: em vez de lamentar a solidão, comemorar.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "comemorando",
+        "posicao": "direita",
+        "objeto": {
+          "id": "c08-festa-solteiros",
+          "fonte": "gemini",
+          "prompt": "a small group of chinese university students celebrating with a single party balloon, cheerful"
+        }
+      },
+      "legenda": true,
+      "nota_gravacao": "Dizer 'a história mais contada': a origem é contestada."
+    },
+    {
+      "id": "c09",
+      "capitulo": "inventado",
+      "modo": "documental",
+      "narracao": "Em 2009, o Alibaba, a gigante chinesa do comércio online, olhou pra essa piada e viu outra coisa.",
+      "visual": {
+        "tipo": "imagem",
+        "asset": {
+          "id": "c09-china-cidade",
+          "fonte": "pexels",
+          "busca": "shanghai skyline night"
+        },
+        "movimento": "zoom_in"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c10",
+      "capitulo": "inventado",
+      "modo": "ilustrado",
+      "narracao": "Se você está sozinho, quem vai te dar presente? Você mesmo. Então compre.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "apontando",
+        "posicao": "esquerda",
+        "objeto": {
+          "id": "c10-presente",
+          "fonte": "gemini",
+          "prompt": "a gift box with a ribbon tied around a shopping cart"
+        }
+      },
+      "legenda": true,
+      "texto_tela": "COMPRE PRA VOCÊ"
+    },
+    {
+      "id": "c11",
+      "capitulo": "inventado",
+      "modo": "documental",
+      "narracao": "O Alibaba transformou o onze do onze num dia de descontos pela internet. A ideia pegou como fogo.",
+      "visual": {
+        "tipo": "video",
+        "asset": {
+          "id": "c11-caixas-armazem",
+          "fonte": "pexels",
+          "busca": "warehouse boxes conveyor belt"
+        }
+      },
+      "legenda": true
+    },
+    {
+      "id": "c12",
+      "capitulo": "inventado",
+      "modo": "ilustrado",
+      "narracao": "Dez anos depois, em 2019, o evento movimentou trinta e oito bilhões de dólares em vendas na plataforma.",
+      "visual": {
+        "tipo": "numero_grande",
+        "valor": "38",
+        "rotulo": "em vendas no 11.11 do Alibaba em 2019",
+        "cor": "laranja",
+        "prefixo": "US$ ",
+        "sufixo": " bi"
+      },
+      "legenda": true,
+      "nota_gravacao": "Pausa antes do número."
+    },
+    {
+      "id": "c13",
+      "capitulo": "inventado",
+      "modo": "ilustrado",
+      "narracao": "Pra ter uma ideia: naquele mesmo ano, a Black Friday americana vendeu sete bilhões e meio de dólares pela internet. O dia inventado vendeu cinco vezes mais.",
+      "visual": {
+        "tipo": "comparacao",
+        "itens": [
+          {
+            "rotulo": "Black Friday EUA (online)",
+            "valor": 7.4,
+            "texto": "US$ 7,4 bi",
+            "cor": "tinta"
+          },
+          {
+            "rotulo": "11.11 Alibaba",
+            "valor": 38.4,
+            "texto": "US$ 38,4 bi",
+            "cor": "laranja"
+          }
+        ]
+      },
+      "legenda": true,
+      "nota_gravacao": "2019, os dois. Ênfase em cinco vezes.",
+      "texto_tela": "5× MAIS"
+    },
+    {
+      "id": "c14",
+      "capitulo": "inventado",
+      "modo": "ilustrado",
+      "narracao": "Repara no detalhe: ninguém precisava de motivo pra comprar no onze do onze. O motivo foi inventado.",
+      "visual": {
+        "tipo": "imagem",
+        "asset": {
+          "id": "c14-calendario",
+          "fonte": "gemini",
+          "prompt": "a paper wall calendar page with a big red circle drawn around a date, with a lightbulb above it"
+        },
+        "movimento": "flutuar"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c15",
+      "capitulo": "inventado",
+      "modo": "ilustrado",
+      "narracao": "E guarda essa ideia, porque ela vai voltar. Mas antes, a gente precisa falar da data que todo mundo achava que mandava no jogo.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "parado",
+        "posicao": "direita"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c16",
+      "capitulo": "fraude",
+      "modo": "ilustrado",
+      "narracao": "Capítulo dois: a Black Fraude.",
+      "visual": {
+        "tipo": "titulo_capitulo",
+        "numero": 2,
+        "titulo": "A BLACK FRAUDE"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c17",
+      "capitulo": "fraude",
+      "modo": "documental",
+      "narracao": "A Black Friday nasceu nos Estados Unidos, no dia seguinte ao feriado de Ação de Graças.",
+      "visual": {
+        "tipo": "imagem",
+        "asset": {
+          "id": "c17-shopping-eua",
+          "fonte": "pexels",
+          "busca": "black friday shopping mall crowd"
+        },
+        "movimento": "zoom_in"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c18",
+      "capitulo": "fraude",
+      "modo": "ilustrado",
+      "narracao": "Uma das explicações pro nome é contábil: é o dia em que as lojas saíam do vermelho e passavam pro preto, o lucro.",
+      "visual": {
+        "tipo": "imagem",
+        "asset": {
+          "id": "c18-livro-contabil",
+          "fonte": "gemini",
+          "prompt": "an old accounting ledger book open, red ink numbers on the left page turning into black ink on the right page"
+        },
+        "movimento": "flutuar"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c19",
+      "capitulo": "fraude",
+      "modo": "documental",
+      "narracao": "No Brasil, ela chegou em 2010. Cerca de cinquenta lojas online, um dia só de promoções.",
+      "visual": {
+        "tipo": "video",
+        "asset": {
+          "id": "c19-loja-online",
+          "fonte": "pexels",
+          "busca": "laptop online shopping cart"
+        }
+      },
+      "legenda": true
+    },
+    {
+      "id": "c20",
+      "capitulo": "fraude",
+      "modo": "ilustrado",
+      "narracao": "E logo na estreia, muita gente se sentiu enganada. Nasceu o apelido que ficou: Black Fraude.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "surpreso",
+        "posicao": "esquerda",
+        "fala": "Black... Fraude?"
+      },
+      "legenda": true,
+      "texto_tela": "BLACK FRAUDE"
+    },
+    {
+      "id": "c21",
+      "capitulo": "fraude",
+      "modo": "ilustrado",
+      "narracao": "Você conhece o truque. A loja sobe o preço semanas antes, e no dia da promoção corta de volta. Metade do dobro.",
+      "visual": {
+        "tipo": "imagem",
+        "asset": {
+          "id": "c21-etiqueta",
+          "fonte": "gemini",
+          "prompt": "a price tag being crossed out, with a bigger hidden price tag peeking out behind it"
+        },
+        "movimento": "flutuar"
+      },
+      "legenda": true,
+      "texto_tela": "METADE DO DOBRO",
+      "nota_gravacao": "Tom de quem já caiu nessa."
+    },
+    {
+      "id": "c22",
+      "capitulo": "fraude",
+      "modo": "ilustrado",
+      "narracao": "E isso não ficou no passado. Um estudo acompanhou preços de setembro a dezembro de 2025, e viu que vinte e um por cento dos produtos ficaram mais caros no período.",
+      "visual": {
+        "tipo": "numero_grande",
+        "valor": "21",
+        "rotulo": "dos produtos ficaram mais caros (set.–dez. 2025)",
+        "cor": "tinta",
+        "sufixo": "%"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c23",
+      "capitulo": "fraude",
+      "modo": "ilustrado",
+      "narracao": "Pensa no que isso faz com a sua cabeça. Se você não confia no desconto, você não espera aquele dia. Você compra quando aparecer uma oportunidade melhor.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "pensando",
+        "posicao": "centro"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c24",
+      "capitulo": "fraude",
+      "modo": "ilustrado",
+      "narracao": "E foi exatamente nessa brecha que alguém entrou. Não com um dia de promoção. Com doze.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "apontando",
+        "posicao": "direita"
+      },
+      "legenda": true,
+      "nota_gravacao": "Virada. Pausa curta antes de 'com doze'."
+    },
+    {
+      "id": "c25",
+      "capitulo": "plano",
+      "modo": "ilustrado",
+      "narracao": "Capítulo três: o plano da Shopee.",
+      "visual": {
+        "tipo": "titulo_capitulo",
+        "numero": 3,
+        "titulo": "O PLANO DA SHOPEE"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c26",
+      "capitulo": "plano",
+      "modo": "documental",
+      "narracao": "Muita gente acha que a Shopee é chinesa. Ela é de Singapura, do grupo Sea, e veio pro Brasil há poucos anos.",
+      "visual": {
+        "tipo": "imagem",
+        "asset": {
+          "id": "c26-singapura",
+          "fonte": "pexels",
+          "busca": "singapore skyline marina"
+        },
+        "movimento": "zoom_in"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c27",
+      "capitulo": "plano",
+      "modo": "ilustrado",
+      "narracao": "E ela trouxe do sudeste asiático uma arma: as datas duplas. Dois do dois, três do três, quatro do quatro.",
+      "visual": {
+        "tipo": "comparacao",
+        "itens": [
+          {
+            "rotulo": "2.2",
+            "valor": 2,
+            "cor": "ceu"
+          },
+          {
+            "rotulo": "5.5",
+            "valor": 5,
+            "cor": "ceu"
+          },
+          {
+            "rotulo": "9.9",
+            "valor": 9,
+            "cor": "mostarda"
+          },
+          {
+            "rotulo": "11.11",
+            "valor": 11,
+            "cor": "laranja"
+          },
+          {
+            "rotulo": "12.12",
+            "valor": 12,
+            "cor": "laranja"
+          }
+        ]
+      },
+      "legenda": true,
+      "texto_tela": "DATAS DUPLAS"
+    },
+    {
+      "id": "c28",
+      "capitulo": "plano",
+      "modo": "ilustrado",
+      "narracao": "Todo mês tem um dia de cupom. Todo mês o aplicativo te lembra que amanhã é dia de promoção.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "parado",
+        "posicao": "esquerda",
+        "objeto": {
+          "id": "c28-celular-notificacao",
+          "fonte": "gemini",
+          "prompt": "a smartphone with a ringing notification bell above it"
+        }
+      },
+      "legenda": true
+    },
+    {
+      "id": "c29",
+      "capitulo": "plano",
+      "modo": "ilustrado",
+      "narracao": "Percebe o que isso faz? A promoção deixa de ser um evento. Vira um hábito.",
+      "visual": {
+        "tipo": "imagem",
+        "asset": {
+          "id": "c29-relogio-rotina",
+          "fonte": "gemini",
+          "prompt": "a wall clock where every hour mark is a small shopping bag"
+        },
+        "movimento": "flutuar"
+      },
+      "legenda": true,
+      "texto_tela": "UM HÁBITO",
+      "nota_gravacao": "Ênfase em 'hábito'."
+    },
+    {
+      "id": "c30",
+      "capitulo": "plano",
+      "modo": "ilustrado",
+      "narracao": "E o hábito tem um ponto alto: o onze do onze, a maior campanha do ano da Shopee.",
+      "visual": {
+        "tipo": "numero_grande",
+        "valor": "11.11",
+        "rotulo": "a maior campanha do ano",
+        "cor": "laranja"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c31",
+      "capitulo": "plano",
+      "modo": "documental",
+      "narracao": "Só que prometer entrega barata pra milhões de pedidos no mesmo dia exige uma coisa que não aparece no aplicativo: galpão.",
+      "visual": {
+        "tipo": "video",
+        "asset": {
+          "id": "c31-galpao-logistica",
+          "fonte": "pexels",
+          "busca": "logistics warehouse workers packages"
+        }
+      },
+      "legenda": true
+    },
+    {
+      "id": "c32",
+      "capitulo": "plano",
+      "modo": "ilustrado",
+      "narracao": "Em 2026, a Shopee passou de dezesseis pra trinta centros de distribuição no Brasil.",
+      "visual": {
+        "tipo": "comparacao",
+        "itens": [
+          {
+            "rotulo": "Antes",
+            "valor": 16,
+            "texto": "16",
+            "cor": "ceu"
+          },
+          {
+            "rotulo": "2026",
+            "valor": 30,
+            "texto": "30",
+            "cor": "laranja"
+          }
+        ]
+      },
+      "legenda": true,
+      "texto_tela": "CENTROS DE DISTRIBUIÇÃO"
+    },
+    {
+      "id": "c33",
+      "capitulo": "plano",
+      "modo": "documental",
+      "narracao": "E anunciou catorze mil contratações até dezembro, mirando justamente o onze do onze, a Black Friday e o Natal.",
+      "visual": {
+        "tipo": "card_manchete",
+        "veiculo": "BPMoney",
+        "manchete": "Shopee inaugura 4 centros de distribuição e mira 11.11, Black Friday e Natal no Brasil",
+        "destaque": "mira 11.11",
+        "data": "2026",
+        "url": "https://bpmoney.com.br/negocios/shopee-abre-4-centros-distribuicao-black-friday-natal/"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c34",
+      "capitulo": "plano",
+      "modo": "ilustrado",
+      "narracao": "O resultado veio neste ano: o onze do onze foi o maior dia da história da Shopee no Brasil. Recorde de pedidos, de itens vendidos e de usuários.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "comemorando",
+        "posicao": "centro"
+      },
+      "legenda": true,
+      "texto_tela": "RECORDE"
+    },
+    {
+      "id": "c35",
+      "capitulo": "plano",
+      "modo": "ilustrado",
+      "narracao": "Mais que o dobro do que ela tinha vendido na Black Friday de 2025.",
+      "visual": {
+        "tipo": "numero_grande",
+        "valor": "2",
+        "rotulo": "a Black Friday de 2025",
+        "cor": "laranja",
+        "sufixo": "×"
+      },
+      "legenda": true,
+      "nota_gravacao": "Números divulgados pela própria Shopee."
+    },
+    {
+      "id": "c36",
+      "capitulo": "plano",
+      "modo": "ilustrado",
+      "narracao": "Então pronto, caso encerrado? A Shopee matou a Black Friday? Calma. Os números do mercado inteiro contam uma história mais interessante.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "pensando",
+        "posicao": "direita"
+      },
+      "legenda": true,
+      "nota_gravacao": "Virada: tom de 'não é bem assim'."
+    },
+    {
+      "id": "c37",
+      "capitulo": "virada",
+      "modo": "ilustrado",
+      "narracao": "Capítulo quatro: quem morreu de verdade.",
+      "visual": {
+        "tipo": "titulo_capitulo",
+        "numero": 4,
+        "titulo": "QUEM MORREU DE VERDADE"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c38",
+      "capitulo": "virada",
+      "modo": "ilustrado",
+      "narracao": "Somando todo o comércio online do país, a projeção pra Black Friday deste ano era de treze bilhões de reais em quatro dias.",
+      "visual": {
+        "tipo": "numero_grande",
+        "valor": "13,3",
+        "rotulo": "projeção da Black Friday 2026 (4 dias)",
+        "cor": "tinta",
+        "prefixo": "R$ ",
+        "sufixo": " bi"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c39",
+      "capitulo": "virada",
+      "modo": "ilustrado",
+      "narracao": "Já o onze do onze, somando todo mundo: três bilhões e cento e setenta milhões. Num dia só.",
+      "visual": {
+        "tipo": "numero_grande",
+        "valor": "3,17",
+        "rotulo": "projeção do 11.11 de 2026 (1 dia)",
+        "cor": "laranja",
+        "prefixo": "R$ ",
+        "sufixo": " bi"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c40",
+      "capitulo": "virada",
+      "modo": "ilustrado",
+      "narracao": "No total, a Black Friday ainda ganha. Mas agora divide os quatro dias. Por dia, as duas datas praticamente empatam.",
+      "visual": {
+        "tipo": "comparacao",
+        "itens": [
+          {
+            "rotulo": "Black Friday / dia",
+            "valor": 3.3,
+            "texto": "R$ 3,3 bi",
+            "cor": "tinta"
+          },
+          {
+            "rotulo": "11.11",
+            "valor": 3.17,
+            "texto": "R$ 3,17 bi",
+            "cor": "laranja"
+          }
+        ]
+      },
+      "legenda": true,
+      "texto_tela": "EMPATE",
+      "nota_gravacao": "Explicar devagar: 13,3 dividido por 4."
+    },
+    {
+      "id": "c41",
+      "capitulo": "virada",
+      "modo": "ilustrado",
+      "narracao": "Uma data que nem existia no calendário brasileiro já vale, por dia, o mesmo que a maior data do varejo.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "surpreso",
+        "posicao": "centro"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c42",
+      "capitulo": "virada",
+      "modo": "documental",
+      "narracao": "E os concorrentes perceberam. Neste onze do onze, até o Mercado Livre e a Netshoes entraram com cupons.",
+      "visual": {
+        "tipo": "imagem",
+        "asset": {
+          "id": "c42-entregas-caixas",
+          "fonte": "pexels",
+          "busca": "delivery boxes doorstep"
+        },
+        "movimento": "zoom_in"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c43",
+      "capitulo": "virada",
+      "modo": "ilustrado",
+      "narracao": "A Black Friday, por sua vez, foi esticada. Virou semana, virou Black November.",
+      "visual": {
+        "tipo": "imagem",
+        "asset": {
+          "id": "c43-calendario-esticado",
+          "fonte": "gemini",
+          "prompt": "a calendar being stretched like rubber by two hands"
+        },
+        "movimento": "flutuar"
+      },
+      "legenda": true,
+      "texto_tela": "BLACK NOVEMBER"
+    },
+    {
+      "id": "c44",
+      "capitulo": "virada",
+      "modo": "ilustrado",
+      "narracao": "Então a resposta é: a Shopee não matou a Black Friday. Ela matou uma ideia. A de que existe um único dia do ano pra comprar barato.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "apontando",
+        "posicao": "esquerda"
+      },
+      "legenda": true,
+      "texto_tela": "UM ÚNICO DIA",
+      "nota_gravacao": "Frase-chave do vídeo. Devagar."
+    },
+    {
+      "id": "c45",
+      "capitulo": "virada",
+      "modo": "ilustrado",
+      "narracao": "E aqui está o lado que ninguém te conta: quando todo dia é promoção, nenhum dia é.",
+      "visual": {
+        "tipo": "imagem",
+        "asset": {
+          "id": "c45-vitrine-sale",
+          "fonte": "gemini",
+          "prompt": "a shop window where every single item has a sale tag, the tags piling up on the floor"
+        },
+        "movimento": "flutuar"
+      },
+      "legenda": true,
+      "texto_tela": "NENHUM DIA É"
+    },
+    {
+      "id": "c46",
+      "capitulo": "voce",
+      "modo": "ilustrado",
+      "narracao": "Capítulo cinco: e você com isso?",
+      "visual": {
+        "tipo": "titulo_capitulo",
+        "numero": 5,
+        "titulo": "E VOCÊ COM ISSO?"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c47",
+      "capitulo": "voce",
+      "modo": "ilustrado",
+      "narracao": "Lembra do Alibaba? O motivo pra comprar foi inventado. As datas duplas fazem o mesmo, doze vezes por ano.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "pensando",
+        "posicao": "centro"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c48",
+      "capitulo": "voce",
+      "modo": "ilustrado",
+      "narracao": "Um cupom com prazo de validade é feito pra você decidir rápido. E decisão rápida é decisão cara.",
+      "visual": {
+        "tipo": "imagem",
+        "asset": {
+          "id": "c48-ampulheta",
+          "fonte": "gemini",
+          "prompt": "an hourglass with tiny coins falling instead of sand"
+        },
+        "movimento": "flutuar"
+      },
+      "legenda": true,
+      "texto_tela": "DECISÃO RÁPIDA"
+    },
+    {
+      "id": "c49",
+      "capitulo": "voce",
+      "modo": "ilustrado",
+      "narracao": "Três defesas simples. Primeira: olhe o histórico de preço do produto antes de comprar.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "apontando",
+        "posicao": "esquerda",
+        "objeto": {
+          "id": "c49-grafico-preco",
+          "fonte": "gemini",
+          "prompt": "a simple line chart going up and then dropping, drawn on a paper card"
+        }
+      },
+      "legenda": true,
+      "texto_tela": "1 · HISTÓRICO"
+    },
+    {
+      "id": "c50",
+      "capitulo": "voce",
+      "modo": "ilustrado",
+      "narracao": "Segunda: some o frete. Desconto que some no frete não é desconto.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "parado",
+        "posicao": "direita",
+        "objeto": {
+          "id": "c50-caminhao",
+          "fonte": "gemini",
+          "prompt": "a small delivery truck carrying a price tag"
+        }
+      },
+      "legenda": true,
+      "texto_tela": "2 · FRETE"
+    },
+    {
+      "id": "c51",
+      "capitulo": "voce",
+      "modo": "ilustrado",
+      "narracao": "Terceira: tenha a lista antes da data. Se não estava na lista, a promoção comprou você, e não o contrário.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "comemorando",
+        "posicao": "centro",
+        "fala": "Lista primeiro!"
+      },
+      "legenda": true,
+      "texto_tela": "3 · A LISTA"
+    },
+    {
+      "id": "c52",
+      "capitulo": "voce",
+      "modo": "ilustrado",
+      "narracao": "No fim, a Shopee entendeu algo que a Black Friday esqueceu: desconto não é sobre um dia. É sobre confiança e costume.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "parado",
+        "posicao": "centro"
+      },
+      "legenda": true
+    },
+    {
+      "id": "c53",
+      "capitulo": "voce",
+      "modo": "documental",
+      "narracao": "E daqui a duas semanas tem doze do doze. Agora você sabe exatamente o que está acontecendo por trás da tela.",
+      "visual": {
+        "tipo": "video",
+        "asset": {
+          "id": "c53-celular-final",
+          "fonte": "pexels",
+          "busca": "hand scrolling phone shopping app"
+        }
+      },
+      "legenda": true,
+      "nota_gravacao": "Fecho. Tom de cumplicidade."
+    },
+    {
+      "id": "c54",
+      "capitulo": "voce",
+      "modo": "ilustrado",
+      "narracao": "Se esse vídeo te fez enxergar as engrenagens por trás do desconto, se inscreve no canal. Toda semana tem mais uma.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "comemorando",
+        "posicao": "centro"
+      },
+      "legenda": true,
+      "texto_tela": "ENGRENAGEM"
+    }
+  ],
+  "metadados": {
+    "titulos_youtube": [
+      "A Shopee matou a Black Friday",
+      "11.11: a data chinesa que humilhou a Black Friday",
+      "Como a Shopee dobrou a Black Friday num dia inventado",
+      "A Black Friday morreu (e você nem percebeu)",
+      "Quando todo dia é promoção, nenhum dia é"
+    ],
+    "descricao": "O 11.11 nasceu como piada entre estudantes chineses, virou a maior data de compras do mundo e, em 2026, fez a Shopee vender mais que o dobro da Black Friday no Brasil. Mas o que morreu de verdade não foi a Black Friday: foi a ideia de que existe um único dia para comprar barato.\n\nOs números de vendas da Shopee são divulgados pela própria empresa. As projeções do mercado são da Confi/Neotrust com o E-Commerce Brasil.",
+    "tags": [
+      "shopee",
+      "black friday",
+      "11.11",
+      "datas duplas",
+      "12.12",
+      "alibaba",
+      "dia dos solteiros",
+      "varejo",
+      "e-commerce",
+      "finanças pessoais",
+      "black fraude"
+    ],
+    "ideias_thumbnail": [
+      "Uma sacola preta escrita BLACK FRIDAY dentro de um caixão, com um 11.11 laranja gigante ao lado; texto: 'MORREU?'",
+      "Nino chocado olhando o celular com 11.11 na tela, e um calendário de novembro rasgado atrás",
+      "Gráfico simples: barra 'Black Friday' pequena x barra '11.11' enorme, com 2× em destaque"
+    ],
+    "fontes": [
+      {
+        "titulo": "Shopee bate recordes no 11.11 e mais que dobra vendas sobre a Black Friday de 2025 – E-Commerce Brasil",
+        "url": "https://www.ecommercebrasil.com.br/noticias/shopee-recorde-11-11-vendas-black-friday"
+      },
+      {
+        "titulo": "Shopee registra maior volume de vendas de sua história no Brasil durante o 11.11 – Giro News",
+        "url": "https://gironews.com/varejo-digital/shopee-registra-maior-volume-de-vendas-de-sua-historia-no-brasil-durante-o-11-11/"
+      },
+      {
+        "titulo": "Shopee inaugura 4 centros de distribuição e mira 11.11, Black Friday e Natal no Brasil – BPMoney",
+        "url": "https://bpmoney.com.br/negocios/shopee-abre-4-centros-distribuicao-black-friday-natal/"
+      },
+      {
+        "titulo": "O que o varejo brasileiro está preparando para o 11/11 (projeção R$ 3,17 bi) – Meio & Mensagem",
+        "url": "https://www.meioemensagem.com.br/marketing/o-que-o-varejo-esta-preparando-para-o-dia-11-11"
+      },
+      {
+        "titulo": "Black Friday 2026 deve movimentar R$ 13,3 bi no e-commerce – Meio & Mensagem",
+        "url": "https://www.meioemensagem.com.br/marketing/black-friday-deve-movimentar-r-133-bi-no-e-commerce"
+      },
+      {
+        "titulo": "15 varejistas com cupons no 11.11 (Mercado Livre, Netshoes) – O Tempo",
+        "url": "https://www.otempo.com.br/economia/2026/11/10/11-11-confira-15-varejistas-que-oferecem-cupons-de-ate-60-de-desconto-nesta-quarta-feira"
+      },
+      {
+        "titulo": "Singles' Day (origem e números do Alibaba) – Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Singles%27_Day"
+      },
+      {
+        "titulo": "A look back at Singles' Day: how the shopathon has grown since 2009 – Bloomberg",
+        "url": "https://www.bloomberg.com/news/articles/2018-11-11/a-look-back-at-singles-day-how-shopathon-has-grown-since-2009"
+      },
+      {
+        "titulo": "História da Black Friday no Brasil e o termo Black Fraude – TecMundo",
+        "url": "https://www.tecmundo.com.br/mercado/124357-historia-black-friday-video.htm"
+      },
+      {
+        "titulo": "Black Friday: origem do nome – CNN Brasil",
+        "url": "https://www.cnnbrasil.com.br/economia/black-friday-entenda-a-origem-do-nome-e-da-data-do-evento-de-promocoes/"
+      },
+      {
+        "titulo": "Pesquisa de desconto real na Black Friday (Timelens) – Times Brasil",
+        "url": "https://timesbrasil.com.br/empresas-e-negocios/e-commerce/pesquisa-desconto-real-black-friday-timelens/"
+      },
+      {
+        "titulo": "Shopee – Sobre nós (grupo Sea)",
+        "url": "https://shopee.com.br/blog/sobre-nos/"
+      },
+      {
+        "titulo": "Datas duplas no e-commerce – Consumidor Moderno",
+        "url": "https://consumidormoderno.com.br/datas-duplas-novo-calendario-e-commerce-promocoes/"
+      },
+      {
+        "titulo": "Black Friday 2019 online sales hit record $7.4B (Adobe Analytics) – PBS NewsHour",
+        "url": "https://www.pbs.org/newshour/economy/merry-clickmas-black-friday-online-sales-hit-record-7-4b"
+      }
+    ]
+  }
+}

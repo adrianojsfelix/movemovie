@@ -40,7 +40,7 @@ export const CenaPersonagem: React.FC<Props> = ({pose, posicao = 'centro', fala,
           <div
             style={{
               position: 'absolute',
-              top: 70,
+              top: 250, // abaixo do texto de impacto, ao lado da cabeça do Nino
               left: espelhar ? undefined : '52%',
               right: espelhar ? '52%' : undefined,
               maxWidth: 560,

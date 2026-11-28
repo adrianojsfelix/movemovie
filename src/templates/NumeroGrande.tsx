@@ -14,8 +14,9 @@ export const NumeroGrande: React.FC<Props> = ({valor, prefixo, sufixo, rotulo, c
   const contagem = interpolate(frame, [0, fps * 1.1], [0, 1], {extrapolateRight: 'clamp', easing: (t) => 1 - Math.pow(1 - t, 3)});
 
   // Conta só se o valor for numérico; mantém o formato (vírgula decimal, separador de milhar).
-  const numerico = valor.replace(/\./g, '').replace(',', '.');
-  const alvo = Number(numerico);
+  // Só conta números no formato brasileiro (1.234.567,89). "11.11" ou "24/7" aparecem como estão.
+  const formatoNumero = /^\d{1,3}(\.\d{3})*(,\d+)?$|^\d+(,\d+)?$/.test(valor);
+  const alvo = formatoNumero ? Number(valor.replace(/\./g, '').replace(',', '.')) : NaN;
   const casas = valor.includes(',') ? valor.split(',')[1].length : 0;
   const exibido = Number.isFinite(alvo)
     ? (alvo * contagem).toLocaleString('pt-BR', {minimumFractionDigits: casas, maximumFractionDigits: casas})

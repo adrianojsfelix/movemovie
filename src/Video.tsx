@@ -37,7 +37,7 @@ const Visual: React.FC<{cena: CenaTemporizada}> = ({cena}) => {
     case 'card_manchete':
       return <CardManchete {...v} />;
     case 'comparacao':
-      return <Comparacao {...v} modo={cena.modo} />;
+      return <Comparacao {...v} modo={cena.modo} comTextoTela={Boolean(cena.texto_tela)} />;
     case 'titulo_capitulo':
       return <TituloCapitulo {...v} />;
   }
