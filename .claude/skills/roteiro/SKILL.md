@@ -60,10 +60,28 @@ Todo asset tem `id` único (`c07-caixa-leite`), `fonte` e:
 Prefira templates (número, comparação, personagem) a gerar imagem: mais barato e consistente.
 Pessoas reais, logos e marcas: nunca gerar no Gemini; use pexels/arquivo ou evite.
 
+## Estilo de título do canal
+
+Títulos dramáticos, com conflito e consequência, no tom de manchete de documentário:
+- **Verbo forte e afirmação ousada:** "A Shopee matou a Black Friday", "O Bitcoin derreteu".
+- **Fato concreto + pergunta que abre a curiosidade:** "Bitcoin derreteu: o menor preço em 2 anos. Hora de comprar ou esperar mais?"
+- **Vilão, vítima ou virada:** quem ganhou, quem perdeu, o que ninguém percebeu.
+- Números específicos sempre que existirem ("90% mais caro", "o maior IPO da história").
+- Até ~70 caracteres na versão principal; ofereça 3–5 variações.
+
+Limites (credibilidade é o ativo do canal):
+- A afirmação do título precisa ser sustentada pelo vídeo e pelas fontes. Dramatizar, sim; inventar, não.
+- Metáforas como "matou" e "derreteu" são aceitáveis quando os dados apontam na mesma direção.
+- Em temas de investimento, a pergunta ("hora de comprar?") é respondida com contexto e história,
+  nunca com recomendação de compra ou venda. Diga isso no vídeo.
+
+O gancho dos primeiros 15 s segue o mesmo tom do título: entregue logo a afirmação forte e
+prometa a explicação.
+
 ## Saída
 
 1. Escreva `projetos/<projeto>/roteiro.json` (slug curto em minúsculas, sem acento).
-2. Preencha `metadados`: 3–5 títulos (curiosidade + clareza, até 60 caracteres), descrição com
+2. Preencha `metadados`: 3–5 títulos no estilo dramático do canal (seção abaixo), descrição com
    capítulos e fontes, tags, 2–3 ideias de thumbnail.
 3. Rode `npm run validar -- <projeto>` e corrija até passar sem avisos.
 4. Rode `npm run still -- <projeto>` e olhe as imagens de `out/<projeto>-storyboard/` para revisar.
