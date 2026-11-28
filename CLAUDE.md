@@ -14,6 +14,7 @@ O usuário fala português; responda em PT-BR.
   + documentar na tabela da skill `roteiro`.
 - Plataforma web: `npm run app` (servidor em `servidor/`, interface em `web/`, lógica em `nucleo/`).
   O Claude na plataforma usa a skill `roteiro` + o schema como prompt de sistema (`nucleo/claude.mjs`).
-- Depois de mudar código: `npm run typecheck` e `npm run still -- exemplo` (olhe as imagens geradas).
+- Depois de mudar código: `npm run verificar` (sintaxe + tipos) e `npm run still -- exemplo` (olhe as
+  imagens geradas). Se mexeu no servidor, suba `npm run app` e abra a interface antes de enviar.
 - Fatos e manchetes sempre com fonte real. Nunca gerar pessoas reais ou logos no Gemini.
 - Segredos só no `.env` (ignorado). Nunca commitar `.env` nem `projetos/*/narracao.*`.

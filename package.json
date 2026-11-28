@@ -13,7 +13,8 @@
     "teleprompter": "node scripts/teleprompter.mjs",
     "sincronizar": "node --no-warnings scripts/sincronizar.mjs",
     "validar": "node --no-warnings scripts/validar.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verificar": "node --no-warnings scripts/verificar.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.8.0",

@@ -197,7 +197,6 @@ function aplicarAsset(roteiro, dados) {
     }
   }
 }
-}
 
 // ───────────── Narração ─────────────
 app.post(
