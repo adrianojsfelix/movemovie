@@ -57,7 +57,6 @@ async function gerarGemini(projeto, item) {
       const mime = f.endsWith('.png') ? 'image/png' : f.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
       partes.push({inlineData: {mimeType: mime, data: fs.readFileSync(path.join(pastaEstilo, f)).toString('base64')}});
     }
-    if (partes.length > 1) partes[0].text += ' Match the drawing style of the attached reference images.';
   }
 
   const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {

@@ -37,16 +37,29 @@ export const video = {
   fps: 30,
 } as const;
 
-/** Prompt de estilo anexado a TODA imagem gerada no Gemini, para manter consistência. */
+/**
+ * Prompt de estilo anexado a TODA imagem gerada no Gemini, para manter consistência.
+ * O ilustrado segue o traço do mascote (projetos/_mascote); a imagem de referência
+ * projetos/_estilo/referencia-mascote.png vai junto (automático na API, anexada à mão no app do Gemini).
+ */
 export const estiloGemini = {
   ilustrado: [
-    'flat 2D vector editorial illustration, minimal, clean thick dark-navy outlines (#1E2A3B)',
-    'limited palette: warm off-white paper background (#F4EDE1), orange (#E4572E), mustard yellow (#F1B33C), sky blue (#4F9BD9)',
-    'subtle paper grain texture, no gradients, no photorealism, no text, no letters, no logos',
-    'centered subject with generous empty space around it, 16:9',
+    '2D cartoon illustration in a modern animated-explainer style, same drawing style as the attached character reference',
+    'clean medium-weight dark brown outlines, soft cel shading with gentle gradients and small highlights',
+    'warm natural colors (soft pink, white, warm skin tones, browns) with orange (#E4572E) and mustard yellow (#F1B33C) accents',
+    'friendly, slightly exaggerated proportions',
+    'single subject isolated on a plain warm off-white background (#F4EDE1), no scenery unless described',
+    'no text, no letters, no numbers, no logos, no watermark, centered with generous empty space, 16:9',
   ].join(', '),
   documental: [
     'cinematic documentary still photograph, natural light, shallow depth of field',
     'realistic, editorial, muted colors, 16:9, no text, no logos, no watermarks',
   ].join(', '),
 } as const;
+
+/** Frase que acompanha a imagem de referência de estilo. */
+export const instrucaoReferencia =
+  'Use the attached reference image ONLY as a style guide (line, shading, colors). Do not draw that character unless the description explicitly asks for him.';
+
+/** Caminho (dentro de projetos/) da imagem de referência de estilo do ilustrado. */
+export const referenciaEstilo = '_estilo/referencia-mascote.png';

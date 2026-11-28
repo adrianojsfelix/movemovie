@@ -102,7 +102,7 @@
         "objeto": {
           "id": "c04-caixao",
           "fonte": "gemini",
-          "prompt": "a black shopping bag lying inside a small wooden coffin, cartoon, slightly funny"
+          "prompt": "a black shopping bag lying inside a small wooden coffin, slightly funny"
         }
       },
       "legenda": true,
@@ -143,7 +143,7 @@
         "asset": {
           "id": "c07-quatro-uns",
           "fonte": "gemini",
-          "prompt": "four tall thin standing figures in a row, each one alone, shaped like the number one, minimalist"
+          "prompt": "four tall thin standing figures in a row, each one alone, shaped like the number one"
         },
         "movimento": "flutuar"
       },
@@ -734,6 +734,73 @@
       "legenda": true
     },
     {
+      "id": "c55",
+      "capitulo": "virada",
+      "modo": "ilustrado",
+      "narracao": "E enquanto eu escrevia este roteiro, saíram os primeiros números da Black Friday deste ano.",
+      "visual": {
+        "tipo": "personagem",
+        "pose": "cinico",
+        "posicao": "direita"
+      },
+      "texto_tela": "PRIMEIROS NÚMEROS",
+      "legenda": true
+    },
+    {
+      "id": "c56",
+      "capitulo": "virada",
+      "modo": "ilustrado",
+      "narracao": "A previsão era crescer vinte vírgula sete por cento. Na sexta, até as três da tarde, o crescimento foi de só cinco vírgula seis.",
+      "visual": {
+        "tipo": "comparacao",
+        "itens": [
+          {
+            "rotulo": "Previsão",
+            "valor": 20.7,
+            "texto": "+20,7%",
+            "cor": "tinta"
+          },
+          {
+            "rotulo": "Sexta até 15h",
+            "valor": 5.6,
+            "texto": "+5,6%",
+            "cor": "laranja"
+          }
+        ]
+      },
+      "texto_tela": "BEM MENOS",
+      "legenda": true,
+      "nota_gravacao": "Dado parcial da Neotrust. Antes de publicar, conferir o balanço final (após 29/11) e ajustar o número."
+    },
+    {
+      "id": "c57",
+      "capitulo": "virada",
+      "modo": "documental",
+      "narracao": "Ou seja: a data mais esperada do varejo está crescendo bem menos do que o próprio mercado apostava.",
+      "visual": {
+        "tipo": "card_manchete",
+        "veiculo": "Antihype",
+        "manchete": "Black Friday 2026 vende 5,6% mais, longe dos 20,7% previstos",
+        "destaque": "longe dos 20,7% previstos",
+        "data": "nov. 2026",
+        "url": "https://antihype.com.br/c/negocios/black-friday-2026-vendas-balanco-neotrust-cielo-pix/",
+        "fundo": {
+          "asset": {
+            "id": "c57-fundo",
+            "fonte": "pexels",
+            "busca": "black friday shopping bags store",
+            "midia": "video"
+          },
+          "efeitos": {
+            "desfoque": 8,
+            "pb": true,
+            "escurecer": 0.45
+          }
+        }
+      },
+      "legenda": true
+    },
+    {
       "id": "c42",
       "capitulo": "virada",
       "modo": "documental",
@@ -938,7 +1005,7 @@
       "A Black Friday morreu (e você nem percebeu)",
       "Quando todo dia é promoção, nenhum dia é"
     ],
-    "descricao": "O 11.11 nasceu como piada entre estudantes chineses, virou a maior data de compras do mundo e, em 2026, fez a Shopee vender mais que o dobro da Black Friday no Brasil. Mas o que morreu de verdade não foi a Black Friday: foi a ideia de que existe um único dia para comprar barato.\n\nOs números de vendas da Shopee são divulgados pela própria empresa. As projeções do mercado são da Confi/Neotrust com o E-Commerce Brasil.",
+    "descricao": "O 11.11 nasceu como piada entre estudantes chineses, virou a maior data de compras do mundo e, em 2026, fez a Shopee vender mais que o dobro da Black Friday no Brasil. Mas o que morreu de verdade não foi a Black Friday: foi a ideia de que existe um único dia para comprar barato.\n\nOs números de vendas da Shopee são divulgados pela própria empresa. As projeções do mercado são da Confi/Neotrust com o E-Commerce Brasil.\n\nOs números da Black Friday 2026 citados no vídeo são parciais (Neotrust, até as 15h de 27/11).",
     "tags": [
       "shopee",
       "black friday",
@@ -1013,6 +1080,14 @@
       {
         "titulo": "Black Friday 2019 online sales hit record $7.4B (Adobe Analytics) – PBS NewsHour",
         "url": "https://www.pbs.org/newshour/economy/merry-clickmas-black-friday-online-sales-hit-record-7-4b"
+      },
+      {
+        "titulo": "Black Friday 2026 vende 5,6% mais, longe dos 20,7% previstos – Antihype (dados Neotrust, parcial até 15h de 27/11)",
+        "url": "https://antihype.com.br/c/negocios/black-friday-2026-vendas-balanco-neotrust-cielo-pix/"
+      },
+      {
+        "titulo": "E-commerce fatura R$ 2,7 bilhões nas primeiras horas de Black Friday – Brasil em Folhas",
+        "url": "https://brasilemfolhas.com.br/2026/11/e-commerce-fatura-r-2-7-bilhoes-nas-primeiras-horas-de-black-friday/"
       }
     ]
   }

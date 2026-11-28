@@ -1,4 +1,4 @@
-import {estiloGemini} from './theme.ts';
+import {estiloGemini, instrucaoReferencia} from './theme.ts';
 
 /**
  * Prompt completo de uma imagem: o que a cena pede + o estilo do canal.
@@ -8,7 +8,8 @@ export function montarPromptImagem({prompt, modo, tipo}: {prompt?: string; modo:
   const estilo = modo === 'documental' ? estiloGemini.documental : estiloGemini.ilustrado;
   // Objetos ao lado do personagem precisam vir isolados, sem cenário, para "colar" no papel.
   const isolado = tipo === 'personagem' ? 'single isolated object, plain flat off-white background, no scenery, ' : '';
-  return `${(prompt ?? '').trim().replace(/\.$/, '')}. ${isolado}${estilo}`;
+  const referencia = modo === 'ilustrado' ? ` ${instrucaoReferencia}` : '';
+  return `${(prompt ?? '').trim().replace(/\.$/, '')}. ${isolado}${estilo}.${referencia}`;
 }
 
 /** Link de busca no Pexels (fotos ou vídeos) para baixar manualmente. */
