@@ -260,6 +260,12 @@ app.get('/api/tarefas/:id', (req, res) => {
 app.use('/arquivos', express.static(PROJETOS, {dotfiles: 'deny', fallthrough: false}));
 app.use('/saida', express.static(SAIDA, {fallthrough: false}));
 
+// Erros nas rotas da API voltam como JSON legível (em vez de uma página de erro 500)
+app.use('/api', (err, _req, res, _next) => {
+  console.error('[api]', err.message);
+  res.status(500).json({erro: err.message});
+});
+
 // ───────────── Interface (Vite) ─────────────
 const {createServer} = await import('vite');
 const vite = await createServer({

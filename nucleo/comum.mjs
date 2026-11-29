@@ -19,7 +19,20 @@ export function carregarEnv() {
 export function lerRoteiro(projeto) {
   const arq = path.join(PROJETOS, projeto, 'roteiro.json');
   if (!fs.existsSync(arq)) throw new Error(`Não achei ${path.relative(RAIZ, arq)}`);
-  return {arq, roteiro: JSON.parse(fs.readFileSync(arq, 'utf8'))};
+  const texto = fs.readFileSync(arq, 'utf8');
+  const rel = path.relative(RAIZ, arq).replace(/\\/g, '/');
+  if (/^(<{7}|={7}|>{7})( |$)/m.test(texto)) {
+    throw new Error(
+      `Conflito do git em ${rel}: o "git pull" juntou a sua versão com a nova e marcou os trechos em conflito ` +
+        `(<<<<<<< / >>>>>>>). Para ficar com a versão nova: git checkout --theirs ${rel} && git add ${rel}. ` +
+        `Para ficar com a sua: git checkout --ours ${rel} && git add ${rel}. Depois: git commit -m "resolve conflito".`,
+    );
+  }
+  try {
+    return {arq, roteiro: JSON.parse(texto)};
+  } catch (e) {
+    throw new Error(`${rel} não é um JSON válido (${e.message}). Se você editou o arquivo à mão, confira vírgulas e aspas.`);
+  }
 }
 
 export function salvarRoteiro(arq, roteiro) {
