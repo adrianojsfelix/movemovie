@@ -77,7 +77,7 @@ export const NovoProjeto: React.FC<{
       </label>
       {modo === 'claude' ? (
         <p className="dica">
-          O Claude pesquisa na web, escreve a narração e escolhe o visual de cada cena (personagem, ilustração, foto real, número,
+          O Claude pesquisa na web, escreve a narração e escolhe o visual de cada cena (lettering, ilustração, foto real, número,
           manchete). Leva de 1 a 4 minutos. Você revisa e edita tudo depois.
         </p>
       ) : null}

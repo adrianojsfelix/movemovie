@@ -10,7 +10,7 @@ import {cores, fontes} from '../brand/theme';
 export const ProjetoContext = createContext<{projeto: string; base?: string}>({projeto: 'exemplo'});
 export const useProjeto = () => useContext(ProjetoContext);
 
-/** Arquivo compartilhado entre projetos (ex.: _mascote/ensinando.png). */
+/** Arquivo compartilhado entre projetos (ex.: _sons/pop.wav). */
 export const urlGlobal = ({base}: {base?: string}, caminho: string) => (base ? `${base}/${caminho}` : staticFile(caminho));
 
 export const urlAsset = ({projeto, base}: {projeto: string; base?: string}, arquivo: string) => {

@@ -11,9 +11,9 @@ export const FRAMES_SAIDA = 8;
 /**
  * Decide os sons de cada cena a partir do que acontece na tela:
  * - transição (troca de modo, capítulo, card): whoosh
- * - elementos entrando: pop (mascote, objeto, ilustração, barras), clique (texto, balão),
+ * - elementos entrando: pop (lettering, objeto, ilustração, barras), clique (texto, palavra em destaque),
  *   papel + marca-texto (card), impacto (capítulo), sino (número grande)
- * - elementos saindo: pop-saida (texto/balão) e whoosh-saida (mascote saindo de cena)
+ * - elementos saindo: pop-saida (texto de impacto) e whoosh-saida (lettering saindo de cena)
  * Frames são relativos ao início da cena.
  */
 export function sonsDaCena(cena: CenaTemporizada, anterior: CenaTemporizada | undefined, proxima: CenaTemporizada | undefined): SomAgendado[] {
@@ -39,11 +39,13 @@ export function sonsDaCena(cena: CenaTemporizada, anterior: CenaTemporizada | un
 
   // Elementos entrando
   switch (v.tipo) {
-    case 'personagem':
-      if (anterior?.visual.tipo !== 'personagem') add('pop', 2, 0.7);
-      if (v.objeto) add('pop', 9, 0.8);
-      if (v.fala) add('clique', 10, 0.8);
+    case 'lettering': {
+      add('pop', 3, 0.6);
+      if (v.objeto) add('pop', 11, 0.7);
+      // Clique quando o sublinhado da palavra em destaque é desenhado
+      if (v.destaque) add('clique', v.texto.trim().split(/\s+/).length * 3 + 10, 0.8);
       break;
+    }
     case 'imagem':
       if (cena.modo === 'ilustrado') add('pop', 1, 0.7);
       break;
@@ -55,11 +57,11 @@ export function sonsDaCena(cena: CenaTemporizada, anterior: CenaTemporizada | un
       v.itens.forEach((_, i) => add('pop', 6 + i * 7, 0.55 + i * 0.05));
       break;
   }
-  if (cena.texto_tela) add('clique', 6, 0.7);
+  if (cena.texto_tela && v.tipo !== 'lettering') add('clique', 6, 0.7);
 
   // Elementos saindo (antes do corte)
-  if (cena.texto_tela || (v.tipo === 'personagem' && v.fala)) add('pop-saida', fim - FRAMES_SAIDA, 0.6);
-  if (v.tipo === 'personagem' && proxima && proxima.visual.tipo !== 'personagem') add('whoosh-saida', fim - FRAMES_SAIDA, 0.6);
+  if (cena.texto_tela && v.tipo !== 'lettering') add('pop-saida', fim - FRAMES_SAIDA, 0.6);
+  if (v.tipo === 'lettering') add('whoosh-saida', fim - FRAMES_SAIDA, proxima?.visual.tipo === 'lettering' ? 0.35 : 0.6);
 
   return s;
 }

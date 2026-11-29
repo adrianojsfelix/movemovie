@@ -14,9 +14,9 @@ ideia → roteiro.json → storyboard → assets (Gemini / Pexels) → gravaçã
 
 | Ilustrado | Documental |
 |---|---|
-| Fundo de papel, o **mascote** do canal (5 poses animadas), metáforas ilustradas pelo Gemini, números e gráficos animados | Fotos e vídeos reais em tela cheia com movimento de câmera, cards de manchete com marca-texto, granulado de filme |
+| Fundo de papel, **letterings** (frases-chave em destaque, palavra por palavra), metáforas ilustradas pelo Gemini, números e gráficos animados | Fotos e vídeos reais em tela cheia com movimento de câmera, cards de manchete com marca-texto, granulado de filme |
 
-Templates prontos (`src/templates/`): `personagem`, `imagem`, `video`, `numero_grande`,
+Templates prontos (`src/templates/`): `lettering`, `imagem`, `video`, `numero_grande`,
 `comparacao`, `card_manchete`, `titulo_capitulo` + legenda palavra a palavra, texto de impacto e
 barra de capítulos.
 
@@ -87,13 +87,12 @@ npm run render -- exemplo           # out/exemplo.mp4
 Antes de gravar, as cenas usam duração estimada pelo texto, então dá para pré-visualizar o vídeo
 inteiro só com o roteiro. Assets ainda não gerados aparecem como um quadro tracejado com o prompt.
 
-## O mascote
+## Lettering
 
-Cada pose é uma imagem com fundo transparente em `projetos/_mascote/`: `ensinando.png`,
-`espantado.png`, `preocupado.png`, `irritado.png` e `cinico.png` (mesma altura, pés alinhados na base).
-Para trocar o mascote, substitua esses arquivos. Se você tiver uma folha com as poses lado a lado
-em fundo verde, `scripts/recortar-mascote.py` recorta e alinha (precisa de Python com numpy, scipy e Pillow;
-os centros das poses estão no início do script).
+A cena `lettering` coloca uma frase curta no centro da tela: as palavras entram uma a uma, a
+palavra em destaque ganha cor e um sublinhado desenhado, e formas geométricas compõem o fundo.
+Estilos: **impacto** (poucas palavras gigantes), **frase**, **pergunta** ("?" gigante ao fundo) e
+**citação** (aspas + atribuição). Pode ter uma linha de apoio acima e uma ilustração ao lado.
 
 ## Efeitos sonoros
 
@@ -112,7 +111,6 @@ nucleo/                   lógica compartilhada: Claude, assets, sincronização
 src/brand/theme.ts        cores, fontes e o estilo anexado a todo prompt do Gemini
 src/schema/roteiro.ts     formato do roteiro (validado com zod)
 src/templates/            um componente por tipo de cena
-src/components/Mascote.tsx o mascote animado (imagens em projetos/_mascote/)
 projetos/<slug>/          roteiro.json, assets/, narracao.*
 projetos/_estilo/         (opcional) imagens de referência de estilo enviadas ao Gemini
 scripts/                  assets, sincronização, teleprompter, render

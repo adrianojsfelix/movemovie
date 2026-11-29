@@ -63,7 +63,7 @@ app.post('/api/projetos', (req, res) => {
         capitulo: 'abertura',
         modo: 'ilustrado',
         narracao: 'Escreva aqui a primeira frase do vídeo.',
-        visual: {tipo: 'personagem', pose: 'pensando', posicao: 'centro'},
+        visual: {tipo: 'lettering', texto: 'Escreva aqui a primeira frase', estilo: 'pergunta'},
         legenda: true,
       },
     ],

@@ -6,8 +6,9 @@ description: Escreve o roteiro estruturado de um vídeo do canal Engrenagem (nar
 # Roteiro estruturado — canal Engrenagem
 
 O canal **Engrenagem** ("como o mundo funciona por dentro") faz vídeos documentais curiosos,
-narrados pelo próprio criador, em PT-BR. Referências de linguagem: animação 2D explicativa com um
-personagem que representa o espectador, misturada com trechos documentais (imagens reais, manchetes).
+narrados pelo próprio criador, em PT-BR. Linguagem visual guiada por tipografia e design: letterings
+(frases-chave em destaque), números e gráficos animados, ilustrações editoriais, misturados com trechos
+documentais (imagens reais, manchetes).
 
 O roteiro **não é só texto**: cada cena diz o que é falado **e** o que aparece na tela, inclusive
 quais assets gerar e onde. O formato é validado por `src/schema/roteiro.ts` — leia esse arquivo
@@ -38,8 +39,8 @@ antes de escrever, ele é a fonte da verdade.
 
 | Quando a narração… | modo | visual.tipo |
 |---|---|---|
-| fala de "você", sentimentos, dúvidas, reações | ilustrado | `personagem` — o mascote. Poses: `ensinando` (explicando, dedo para cima), `espantado` (choque, mãos na cabeça), `preocupado` (falando preocupado), `irritado` (falando com raiva/indignação), `cinico` (sorriso cínico, braços cruzados: ironia, "eu já sabia") |
-| explica um conceito com metáfora (livro gigante, gangorra, prateleira vazia) | ilustrado | `personagem` com `objeto` (gemini) ou `imagem` (gemini) |
+| frase-chave, provocação, pergunta, virada, conclusão, citação, conselho | ilustrado (ou documental, fundo escuro) | `lettering` — a frase toma o centro da tela. `texto` curto (até ~10 palavras, não precisa repetir a narração inteira), `destaque` (palavras exatamente como no texto), `estilo`: `impacto` (1–4 palavras gigantes), `frase`, `pergunta` ("?" gigante ao fundo), `citacao` (aspas + atribuição em `apoio`); `apoio` = linha pequena acima ("SEGUNDO O IBGE", "DEFESA 1") |
+| explica um conceito com metáfora (livro gigante, gangorra, prateleira vazia) | ilustrado | `lettering` com `objeto` (gemini) ao lado, ou `imagem` (gemini) |
 | cita UM número marcante | ilustrado ou documental | `numero_grande` |
 | compara 2–6 valores | ilustrado | `comparacao` |
 | abre um capítulo | ilustrado | `titulo_capitulo` |
@@ -48,11 +49,13 @@ antes de escrever, ele é a fonte da verdade.
 
 Efeitos sonoros são automáticos (whoosh nas transições de modo e capítulo, pop/clique quando
 elementos entram, papel + marca-texto no card de manchete, impacto no título de capítulo, sino no
-número grande, sons de saída quando texto/balão/mascote saem). Use `"sons": "nenhum"` numa cena em que
+número grande, sons de saída quando o texto sai). Use `"sons": "nenhum"` numa cena em que
 o silêncio dá mais peso (revelação séria, dado chocante). Volume geral em `roteiro.sons.volume`
 (padrão 0.4) e `roteiro.sons.ativo: false` desliga tudo.
 
-Escolha a pose pela emoção da fala: varie entre as cinco, evite repetir a mesma pose em cenas seguidas.
+O canal é guiado por tipografia e design: o lettering é o recurso principal do modo ilustrado.
+Varie os estilos (não repita o mesmo estilo em cenas seguidas) e use `impacto` com parcimônia, nos
+momentos mais fortes. Em cena de lettering não use `texto_tela` (o lettering já é o texto).
 
 Mistura recomendada: ~60–70% ilustrado, 30–40% documental. Abra com o mais forte visualmente.
 
@@ -62,10 +65,10 @@ Todo asset tem `id` único (`c07-caixa-leite`), `fonte` e:
 - `gemini` → `prompt` em **inglês**, descrevendo só o conteúdo (objeto, cena, composição).
   NÃO descreva estilo, cores ou "flat vector": o estilo do canal é anexado automaticamente
   (`src/brand/theme.ts → estiloGemini`). Sem texto/letras na imagem (o texto entra pelo Remotion).
-  Para `objeto` ao lado do mascote: um único objeto isolado.
+  Para `objeto` ao lado do lettering: um único objeto isolado.
 - `pexels` → `busca` em **inglês**, 2–5 palavras concretas ("container ship port aerial").
 - `arquivo` → o usuário vai fornecer; descreva em `prompt` o que deve ser.
-Prefira templates (número, comparação, personagem) a gerar imagem: mais barato e consistente.
+Prefira templates (lettering, número, comparação) a gerar imagem: mais barato e consistente.
 Pessoas reais, logos e marcas: nunca gerar no Gemini; use pexels/arquivo ou evite.
 
 ## Estilo de título do canal

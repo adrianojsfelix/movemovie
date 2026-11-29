@@ -1,5 +1,5 @@
 import React, {useRef} from 'react';
-import {POSES, type Asset, type Cena, type Efeitos, type Roteiro, type Visual} from '../../src/schema/roteiro';
+import type {Asset, Cena, Efeitos, Roteiro, Visual} from '../../src/schema/roteiro';
 import {EFEITOS_FUNDO_CARD} from '../../src/components/efeitos';
 import {urlArquivo, type Config} from '../api';
 import {TIPOS_VISUAL, novoAsset, visualPadrao} from '../modelos';
@@ -18,13 +18,6 @@ type Props = {
 };
 
 const CORES = ['laranja', 'mostarda', 'ceu', 'verde', 'tinta'] as const;
-const NOMES_POSE: Record<(typeof POSES)[number], string> = {
-  ensinando: 'Ensinando (dedo para cima)',
-  espantado: 'Espantado (mãos na cabeça)',
-  preocupado: 'Falando preocupado',
-  irritado: 'Falando irritado',
-  cinico: 'Sorriso cínico (braços cruzados)',
-};
 
 /** Campo de texto que remove a chave quando fica vazio (para campos opcionais). */
 const opcional = (v: string) => (v === '' ? undefined : v);
@@ -94,7 +87,7 @@ export const Inspetor: React.FC<Props> = (p) => {
           </label>
         </div>
         <div className="linha">
-          <label className="campo">
+          <label className="campo" style={v.tipo === 'lettering' ? {display: 'none'} : undefined}>
             <span>Texto na tela (até 4 palavras)</span>
             <input value={cena.texto_tela ?? ''} onChange={(e) => onMudar((c) => ({...c, texto_tela: opcional(e.target.value)}))} />
           </label>
@@ -155,37 +148,41 @@ export const Inspetor: React.FC<Props> = (p) => {
           </select>
         </label>
 
-        {v.tipo === 'personagem' ? (
+        {v.tipo === 'lettering' ? (
           <>
+            <label className="campo">
+              <span>Frase na tela (curta: até ~10 palavras)</span>
+              <textarea rows={3} value={v.texto} onChange={(e) => mudarVisual({texto: e.target.value})} />
+            </label>
             <div className="linha">
               <label className="campo">
-                <span>Pose do mascote</span>
-                <select value={v.pose} onChange={(e) => mudarVisual({pose: e.target.value as typeof v.pose})}>
-                  {POSES.map((x) => (
-                    <option key={x} value={x}>
-                      {NOMES_POSE[x]}
-                    </option>
-                  ))}
+                <span>Estilo</span>
+                <select value={v.estilo} onChange={(e) => mudarVisual({estilo: e.target.value as typeof v.estilo})}>
+                  <option value="impacto">Impacto (gigante, caixa alta)</option>
+                  <option value="frase">Frase</option>
+                  <option value="pergunta">Pergunta ("?" ao fundo)</option>
+                  <option value="citacao">Citação (aspas)</option>
                 </select>
               </label>
-              <label className="campo">
-                <span>Posição</span>
-                <select value={v.posicao} onChange={(e) => mudarVisual({posicao: e.target.value as typeof v.posicao})}>
-                  <option>esquerda</option>
-                  <option>centro</option>
-                  <option>direita</option>
-                </select>
-              </label>
+              <SeletorCor valor={v.cor} onMudar={(cor) => mudarVisual({cor})} />
             </div>
             <label className="campo">
-              <span>Balão de fala (opcional)</span>
-              <input value={v.fala ?? ''} onChange={(e) => mudarVisual({fala: opcional(e.target.value)})} />
+              <span>Palavra(s) em destaque</span>
+              <input value={v.destaque ?? ''} onChange={(e) => mudarVisual({destaque: opcional(e.target.value)})} placeholder="copie a palavra exatamente como está na frase" />
+            </label>
+            <label className="campo">
+              <span>{v.estilo === 'citacao' ? 'Quem disse (atribuição)' : 'Linha de apoio (pequena, acima)'}</span>
+              <input
+                value={v.apoio ?? ''}
+                onChange={(e) => mudarVisual({apoio: opcional(e.target.value)})}
+                placeholder={v.estilo === 'citacao' ? 'Ex.: Banco Central, 2026' : 'Ex.: SEGUNDO O IBGE'}
+              />
             </label>
             {v.objeto ? (
-              <EditorAsset {...p} rotulo="Objeto ao lado do mascote" asset={v.objeto} onAsset={(a) => mudarVisual({objeto: a})} onRemover={() => mudarVisual({objeto: undefined})} />
+              <EditorAsset {...p} rotulo="Ilustração ao lado da frase" asset={v.objeto} onAsset={(a) => mudarVisual({objeto: a})} onRemover={() => mudarVisual({objeto: undefined})} />
             ) : (
               <button className="btn pequeno" onClick={() => mudarVisual({objeto: novoAsset(cena.id, 'objeto', 'gemini')})}>
-                + Objeto ilustrado ao lado
+                + Ilustração ao lado
               </button>
             )}
           </>

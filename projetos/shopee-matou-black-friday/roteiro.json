@@ -96,17 +96,17 @@
       "modo": "ilustrado",
       "narracao": "Então a pergunta é: a Shopee matou a Black Friday?",
       "visual": {
-        "tipo": "personagem",
-        "pose": "espantado",
-        "posicao": "centro",
+        "tipo": "lettering",
+        "texto": "A Shopee matou a Black Friday?",
+        "estilo": "pergunta",
+        "destaque": "matou",
         "objeto": {
           "id": "c04-caixao",
           "fonte": "gemini",
           "prompt": "a black shopping bag lying inside a small wooden coffin, slightly funny"
         }
       },
-      "legenda": true,
-      "texto_tela": "MATOU?"
+      "legenda": true
     },
     {
       "id": "c05",
@@ -114,9 +114,11 @@
       "modo": "ilustrado",
       "narracao": "Pra responder, a gente precisa voltar até uma universidade na China, uma piada entre estudantes solteiros, e um dos maiores truques de marketing da história.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "ensinando",
-        "posicao": "esquerda"
+        "tipo": "lettering",
+        "texto": "Uma piada de estudantes. Um truque de marketing.",
+        "estilo": "frase",
+        "destaque": "truque de marketing",
+        "apoio": "Pra entender"
       },
       "legenda": true,
       "nota_gravacao": "Ritmo de promessa, crescendo."
@@ -156,9 +158,11 @@
       "modo": "ilustrado",
       "narracao": "A história mais contada diz que, nos anos noventa, estudantes de Nanjing, na China, criaram o Dia dos Solteiros. Uma brincadeira: em vez de lamentar a solidão, comemorar.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "ensinando",
-        "posicao": "direita",
+        "tipo": "lettering",
+        "texto": "Dia dos Solteiros",
+        "estilo": "impacto",
+        "destaque": "Solteiros",
+        "apoio": "Nanjing, anos 1990",
         "objeto": {
           "id": "c08-festa-solteiros",
           "fonte": "gemini",
@@ -190,17 +194,17 @@
       "modo": "ilustrado",
       "narracao": "Se você está sozinho, quem vai te dar presente? Você mesmo. Então compre.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "cinico",
-        "posicao": "esquerda",
+        "tipo": "lettering",
+        "texto": "Compre pra você mesmo.",
+        "estilo": "impacto",
+        "destaque": "você",
         "objeto": {
           "id": "c10-presente",
           "fonte": "gemini",
           "prompt": "a gift box with a ribbon tied around a shopping cart"
         }
       },
-      "legenda": true,
-      "texto_tela": "COMPRE PRA VOCÊ"
+      "legenda": true
     },
     {
       "id": "c11",
@@ -281,9 +285,10 @@
       "modo": "ilustrado",
       "narracao": "E guarda essa ideia, porque ela vai voltar. Mas antes, a gente precisa falar da data que todo mundo achava que mandava no jogo.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "ensinando",
-        "posicao": "direita"
+        "tipo": "lettering",
+        "texto": "Guarda essa ideia.",
+        "estilo": "frase",
+        "destaque": "ideia"
       },
       "legenda": true
     },
@@ -352,13 +357,13 @@
       "modo": "ilustrado",
       "narracao": "E logo na estreia, muita gente se sentiu enganada. Nasceu o apelido que ficou: Black Fraude.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "irritado",
-        "posicao": "esquerda",
-        "fala": "Black... Fraude?"
+        "tipo": "lettering",
+        "texto": "Black Fraude",
+        "estilo": "impacto",
+        "destaque": "Fraude",
+        "apoio": "O apelido que ficou"
       },
-      "legenda": true,
-      "texto_tela": "BLACK FRAUDE"
+      "legenda": true
     },
     {
       "id": "c21",
@@ -398,9 +403,10 @@
       "modo": "ilustrado",
       "narracao": "Pensa no que isso faz com a sua cabeça. Se você não confia no desconto, você não espera aquele dia. Você compra quando aparecer uma oportunidade melhor.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "preocupado",
-        "posicao": "centro"
+        "tipo": "lettering",
+        "texto": "Se você não confia no desconto, não espera o dia.",
+        "estilo": "frase",
+        "destaque": "não confia"
       },
       "legenda": true
     },
@@ -410,9 +416,10 @@
       "modo": "ilustrado",
       "narracao": "E foi exatamente nessa brecha que alguém entrou. Não com um dia de promoção. Com doze.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "cinico",
-        "posicao": "direita"
+        "tipo": "lettering",
+        "texto": "Não um dia de promoção. Doze.",
+        "estilo": "impacto",
+        "destaque": "Doze."
       },
       "legenda": true,
       "nota_gravacao": "Virada. Pausa curta antes de 'com doze'."
@@ -489,9 +496,10 @@
       "modo": "ilustrado",
       "narracao": "Todo mês tem um dia de cupom. Todo mês o aplicativo te lembra que amanhã é dia de promoção.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "ensinando",
-        "posicao": "esquerda",
+        "tipo": "lettering",
+        "texto": "Todo mês tem um dia de cupom.",
+        "estilo": "frase",
+        "destaque": "Todo mês",
         "objeto": {
           "id": "c28-celular-notificacao",
           "fonte": "gemini",
@@ -618,12 +626,13 @@
       "modo": "ilustrado",
       "narracao": "O resultado veio neste ano: o onze do onze foi o maior dia da história da Shopee no Brasil. Recorde de pedidos, de itens vendidos e de usuários.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "espantado",
-        "posicao": "centro"
+        "tipo": "lettering",
+        "texto": "O maior dia da história da Shopee no Brasil",
+        "estilo": "frase",
+        "destaque": "maior dia",
+        "apoio": "11.11 · 2026"
       },
-      "legenda": true,
-      "texto_tela": "RECORDE"
+      "legenda": true
     },
     {
       "id": "c35",
@@ -646,9 +655,10 @@
       "modo": "ilustrado",
       "narracao": "Então pronto, caso encerrado? A Shopee matou a Black Friday? Calma. Os números do mercado inteiro contam uma história mais interessante.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "cinico",
-        "posicao": "direita"
+        "tipo": "lettering",
+        "texto": "Caso encerrado?",
+        "estilo": "pergunta",
+        "destaque": "encerrado?"
       },
       "legenda": true,
       "nota_gravacao": "Virada: tom de 'não é bem assim'."
@@ -727,9 +737,10 @@
       "modo": "ilustrado",
       "narracao": "Uma data que nem existia no calendário brasileiro já vale, por dia, o mesmo que a maior data do varejo.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "espantado",
-        "posicao": "centro"
+        "tipo": "lettering",
+        "texto": "Uma data inventada já empata com a Black Friday.",
+        "estilo": "frase",
+        "destaque": "empata"
       },
       "legenda": true
     },
@@ -739,11 +750,11 @@
       "modo": "ilustrado",
       "narracao": "E enquanto eu escrevia este roteiro, saíram os primeiros números da Black Friday deste ano.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "cinico",
-        "posicao": "direita"
+        "tipo": "lettering",
+        "texto": "Enquanto eu escrevia, saíram os primeiros números.",
+        "estilo": "frase",
+        "destaque": "primeiros números"
       },
-      "texto_tela": "PRIMEIROS NÚMEROS",
       "legenda": true
     },
     {
@@ -839,12 +850,12 @@
       "modo": "ilustrado",
       "narracao": "Então a resposta é: a Shopee não matou a Black Friday. Ela matou uma ideia. A de que existe um único dia do ano pra comprar barato.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "ensinando",
-        "posicao": "esquerda"
+        "tipo": "lettering",
+        "texto": "Ela matou uma ideia: o dia único do desconto.",
+        "estilo": "frase",
+        "destaque": "dia único"
       },
       "legenda": true,
-      "texto_tela": "UM ÚNICO DIA",
       "nota_gravacao": "Frase-chave do vídeo. Devagar."
     },
     {
@@ -882,9 +893,10 @@
       "modo": "ilustrado",
       "narracao": "Lembra do Alibaba? O motivo pra comprar foi inventado. As datas duplas fazem o mesmo, doze vezes por ano.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "cinico",
-        "posicao": "centro"
+        "tipo": "lettering",
+        "texto": "O motivo foi inventado.",
+        "estilo": "impacto",
+        "destaque": "inventado."
       },
       "legenda": true
     },
@@ -911,17 +923,18 @@
       "modo": "ilustrado",
       "narracao": "Três defesas simples. Primeira: olhe o histórico de preço do produto antes de comprar.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "ensinando",
-        "posicao": "esquerda",
+        "tipo": "lettering",
+        "texto": "Olhe o histórico de preço.",
+        "estilo": "frase",
+        "destaque": "histórico",
+        "apoio": "Defesa 1",
         "objeto": {
           "id": "c49-grafico-preco",
           "fonte": "gemini",
           "prompt": "a simple line chart going up and then dropping, drawn on a paper card"
         }
       },
-      "legenda": true,
-      "texto_tela": "1 · HISTÓRICO"
+      "legenda": true
     },
     {
       "id": "c50",
@@ -929,17 +942,18 @@
       "modo": "ilustrado",
       "narracao": "Segunda: some o frete. Desconto que some no frete não é desconto.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "irritado",
-        "posicao": "direita",
+        "tipo": "lettering",
+        "texto": "Some o frete.",
+        "estilo": "impacto",
+        "destaque": "frete.",
+        "apoio": "Defesa 2",
         "objeto": {
           "id": "c50-caminhao",
           "fonte": "gemini",
           "prompt": "a small delivery truck carrying a price tag"
         }
       },
-      "legenda": true,
-      "texto_tela": "2 · FRETE"
+      "legenda": true
     },
     {
       "id": "c51",
@@ -947,13 +961,13 @@
       "modo": "ilustrado",
       "narracao": "Terceira: tenha a lista antes da data. Se não estava na lista, a promoção comprou você, e não o contrário.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "ensinando",
-        "posicao": "centro",
-        "fala": "Lista primeiro!"
+        "tipo": "lettering",
+        "texto": "Tenha a lista antes da data.",
+        "estilo": "frase",
+        "destaque": "lista",
+        "apoio": "Defesa 3"
       },
-      "legenda": true,
-      "texto_tela": "3 · A LISTA"
+      "legenda": true
     },
     {
       "id": "c52",
@@ -961,9 +975,11 @@
       "modo": "ilustrado",
       "narracao": "No fim, a Shopee entendeu algo que a Black Friday esqueceu: desconto não é sobre um dia. É sobre confiança e costume.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "ensinando",
-        "posicao": "centro"
+        "tipo": "lettering",
+        "texto": "Desconto não é sobre um dia. É sobre confiança.",
+        "estilo": "citacao",
+        "destaque": "confiança.",
+        "apoio": "A lição da Shopee"
       },
       "legenda": true
     },
@@ -989,12 +1005,13 @@
       "modo": "ilustrado",
       "narracao": "Se esse vídeo te fez enxergar as engrenagens por trás do desconto, se inscreve no canal. Toda semana tem mais uma.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "cinico",
-        "posicao": "centro"
+        "tipo": "lettering",
+        "texto": "Engrenagem",
+        "estilo": "impacto",
+        "destaque": "Engrenagem",
+        "apoio": "Inscreva-se"
       },
-      "legenda": true,
-      "texto_tela": "ENGRENAGEM"
+      "legenda": true
     }
   ],
   "metadados": {
@@ -1021,7 +1038,7 @@
     ],
     "ideias_thumbnail": [
       "Uma sacola preta escrita BLACK FRIDAY dentro de um caixão, com um 11.11 laranja gigante ao lado; texto: 'MORREU?'",
-      "O mascote espantado (mãos na cabeça) olhando o celular com 11.11 na tela, e um calendário de novembro rasgado atrás",
+      "Um celular gigante com 11.11 na tela, e um calendário de novembro rasgado atrás",
       "Gráfico simples: barra 'Black Friday' pequena x barra '11.11' enorme, com 2× em destaque"
     ],
     "fontes": [

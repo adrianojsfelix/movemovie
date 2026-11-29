@@ -3,7 +3,7 @@ import {temporizar} from '../src/tempo';
 import {assetsDoVisual} from '../src/assets';
 
 export const TIPOS_VISUAL: {tipo: Visual['tipo']; nome: string; icone: string}[] = [
-  {tipo: 'personagem', nome: 'Mascote', icone: '🙂'},
+  {tipo: 'lettering', nome: 'Lettering (frase em destaque)', icone: 'Aa'},
   {tipo: 'imagem', nome: 'Imagem / ilustração', icone: '🖼'},
   {tipo: 'video', nome: 'Vídeo de arquivo', icone: '🎞'},
   {tipo: 'numero_grande', nome: 'Número grande', icone: '#'},
@@ -21,8 +21,8 @@ export function novoAsset(cenaId: string, sufixo: string, fonte: Asset['fonte'])
 /** Visual padrão ao trocar o tipo de uma cena. */
 export function visualPadrao(tipo: Visual['tipo'], cena: Cena): Visual {
   switch (tipo) {
-    case 'personagem':
-      return {tipo, pose: 'ensinando', posicao: 'centro'};
+    case 'lettering':
+      return {tipo, texto: cena.texto_tela ?? cena.narracao.split(/\s+/).slice(0, 8).join(' '), estilo: 'frase'};
     case 'imagem':
       return {tipo, asset: novoAsset(cena.id, 'img', cena.modo === 'documental' ? 'pexels' : 'gemini'), movimento: 'zoom_in'};
     case 'video':
@@ -51,7 +51,7 @@ export function novaCena(roteiro: Roteiro, base?: Cena): Cena {
     capitulo: base?.capitulo,
     modo: base?.modo ?? 'ilustrado',
     narracao: 'Nova cena.',
-    visual: {tipo: 'personagem', pose: 'ensinando', posicao: 'centro'},
+    visual: {tipo: 'lettering', texto: 'Nova cena', estilo: 'frase'},
     legenda: true,
   };
   return cena;

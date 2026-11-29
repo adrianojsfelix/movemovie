@@ -10,7 +10,7 @@ import {Legenda} from './components/Legenda';
 import {TextoTela} from './components/TextoTela';
 import {BarraCapitulos, type SegmentoCapitulo} from './components/BarraCapitulos';
 import {NumeroGrande} from './templates/NumeroGrande';
-import {CenaPersonagem} from './templates/CenaPersonagem';
+import {Lettering} from './templates/Lettering';
 import {CenaImagem} from './templates/CenaImagem';
 import {CenaVideo} from './templates/CenaVideo';
 import {CardManchete} from './templates/CardManchete';
@@ -24,19 +24,13 @@ export type VideoProps = {
   baseArquivos?: string;
 };
 
-const Visual: React.FC<{cena: CenaTemporizada; proxima?: CenaTemporizada}> = ({cena, proxima}) => {
+const Visual: React.FC<{cena: CenaTemporizada}> = ({cena}) => {
   const v = cena.visual;
   switch (v.tipo) {
     case 'numero_grande':
       return <NumeroGrande {...v} modo={cena.modo} />;
-    case 'personagem':
-      return (
-        <CenaPersonagem
-          {...v}
-          saidaEm={cena.duracaoFrames - FRAMES_SAIDA}
-          sair={!proxima || proxima.visual.tipo !== 'personagem'}
-        />
-      );
+    case 'lettering':
+      return <Lettering {...v} modo={cena.modo} saidaEm={cena.duracaoFrames - FRAMES_SAIDA} />;
     case 'imagem':
       return <CenaImagem {...v} modo={cena.modo} />;
     case 'video':
@@ -81,8 +75,8 @@ export const Video: React.FC<VideoProps> = ({projeto, roteiro, baseArquivos}) =>
       <AbsoluteFill style={{backgroundColor: cores.noite}}>
         {cenas.map((cena, i) => (
           <Sequence key={cena.id} from={cena.inicioFrame} durationInFrames={cena.duracaoFrames} name={`${cena.id} · ${cena.visual.tipo}`}>
-            <Visual cena={cena} proxima={cenas[i + 1]} />
-            {cena.texto_tela ? <TextoTela texto={cena.texto_tela} modo={cena.modo} saidaEm={cena.duracaoFrames - FRAMES_SAIDA} /> : null}
+            <Visual cena={cena} />
+            {cena.texto_tela && cena.visual.tipo !== 'lettering' ? <TextoTela texto={cena.texto_tela} modo={cena.modo} saidaEm={cena.duracaoFrames - FRAMES_SAIDA} /> : null}
             {cena.legenda && cena.visual.tipo !== 'card_manchete' && cena.visual.tipo !== 'titulo_capitulo' ? (
               <Legenda palavras={cena.palavrasRel} modo={cena.modo} />
             ) : null}

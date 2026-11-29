@@ -24,11 +24,11 @@
       "modo": "ilustrado",
       "narracao": "Você já reparou que o leite fica sempre lá no fundo do supermercado?",
       "visual": {
-        "tipo": "personagem",
-        "pose": "preocupado",
-        "posicao": "centro"
+        "tipo": "lettering",
+        "texto": "Por que o leite fica no fundo?",
+        "estilo": "pergunta",
+        "destaque": "no fundo?"
       },
-      "texto_tela": "POR QUÊ?",
       "nota_gravacao": "Tom de curiosidade, leve pausa antes de 'lá no fundo'."
     },
     {
@@ -114,9 +114,11 @@
       "modo": "ilustrado",
       "narracao": "Mas tem um detalhe: o leite precisa de refrigeração, e a câmara fria costuma ficar lá atrás, perto do estoque.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "ensinando",
-        "posicao": "esquerda",
+        "tipo": "lettering",
+        "texto": "A câmara fria fica lá atrás.",
+        "estilo": "frase",
+        "destaque": "lá atrás.",
+        "apoio": "O outro motivo",
         "objeto": {
           "id": "c07-caixa-leite",
           "fonte": "gemini",
@@ -130,10 +132,11 @@
       "modo": "ilustrado",
       "narracao": "Então são dois motivos. E agora você nunca mais vai olhar pro corredor do mesmo jeito.",
       "visual": {
-        "tipo": "personagem",
-        "pose": "ensinando",
-        "posicao": "direita",
-        "fala": "Agora eu sei!"
+        "tipo": "lettering",
+        "texto": "Dois motivos.",
+        "estilo": "impacto",
+        "destaque": "Dois",
+        "apoio": "Agora você sabe"
       }
     }
   ],
@@ -150,7 +153,7 @@
       "economia"
     ],
     "ideias_thumbnail": [
-      "O mascote segurando uma caixa de leite gigante com um mapa do mercado ao fundo; texto: 'NÃO É ACASO'"
+      "Uma caixa de leite gigante com um mapa do mercado ao fundo; texto: 'NÃO É ACASO'"
     ],
     "fontes": [
       {

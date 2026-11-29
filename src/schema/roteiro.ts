@@ -37,17 +37,6 @@ export const efeitos = z.object({
 });
 export type Efeitos = z.infer<typeof efeitos>;
 
-/** Poses do mascote. Nomes antigos (do primeiro personagem) são convertidos automaticamente. */
-export const POSES = ['ensinando', 'espantado', 'preocupado', 'irritado', 'cinico'] as const;
-const POSES_ANTIGAS: Record<string, (typeof POSES)[number]> = {
-  parado: 'cinico',
-  apontando: 'ensinando',
-  pensando: 'preocupado',
-  surpreso: 'espantado',
-  comemorando: 'ensinando',
-};
-const pose = z.preprocess((v) => (typeof v === 'string' && v in POSES_ANTIGAS ? POSES_ANTIGAS[v] : v), z.enum(POSES));
-
 export const visual = z.discriminatedUnion('tipo', [
   z.object({
     tipo: z.literal('numero_grande'),
@@ -58,11 +47,21 @@ export const visual = z.discriminatedUnion('tipo', [
     cor: cor.optional(),
   }),
   z.object({
-    tipo: z.literal('personagem'),
-    pose,
-    posicao: z.enum(['esquerda', 'centro', 'direita']).default('centro'),
-    fala: z.string().optional(),
-    /** Ilustração que aparece ao lado do personagem (ex.: um livro gigante). */
+    /** Tipografia em destaque: a frase toma o centro da tela, palavra por palavra. */
+    tipo: z.literal('lettering'),
+    /** A frase na tela (curta: idealmente até 10 palavras). */
+    texto: z.string(),
+    /** Palavra(s) do texto que ganham cor e sublinhado desenhado. */
+    destaque: z.string().optional(),
+    /**
+     * impacto: poucas palavras gigantes em caixa alta · frase: frase completa em destaque ·
+     * pergunta: frase com "?" gigante ao fundo · citacao: aspas grandes + atribuição em `apoio`
+     */
+    estilo: z.enum(['impacto', 'frase', 'pergunta', 'citacao']).default('frase'),
+    /** Linha pequena de apoio (acima do texto; na citação, a atribuição). Ex.: "SEGUNDO O IBGE". */
+    apoio: z.string().optional(),
+    cor: cor.optional(),
+    /** Ilustração opcional ao lado da frase. */
     objeto: asset.optional(),
   }),
   z.object({
@@ -107,7 +106,22 @@ export type Visual = z.infer<typeof visual>;
 export const palavra = z.object({texto: z.string(), inicio: z.number(), fim: z.number()});
 export type Palavra = z.infer<typeof palavra>;
 
-export const cena = z.object({
+/**
+ * Compatibilidade: a cena antiga "personagem" (mascote, removido do canal) vira "lettering",
+ * usando o texto de impacto, o balão de fala ou o começo da narração.
+ */
+function migrarCena(c: unknown): unknown {
+  if (!c || typeof c !== 'object') return c;
+  const cena = c as Record<string, unknown>;
+  const v = cena.visual as Record<string, unknown> | undefined;
+  if (v?.tipo !== 'personagem') return c;
+  const narracao = String(cena.narracao ?? '');
+  const texto = (cena.texto_tela as string) || (v.fala as string) || narracao.split(/\s+/).slice(0, 8).join(' ');
+  const {texto_tela: _t, ...resto} = cena;
+  return {...resto, visual: {tipo: 'lettering', texto, estilo: 'frase', ...(v.objeto ? {objeto: v.objeto} : {})}};
+}
+
+export const cena = z.preprocess(migrarCena, z.object({
   id: z.string(),
   capitulo: z.string().optional(),
   modo: z.enum(['ilustrado', 'documental']),
@@ -123,7 +137,7 @@ export const cena = z.object({
   /** Preenchido pelo sincronizador a partir da sua narração (segundos). */
   tempo: z.object({inicio: z.number(), fim: z.number()}).optional(),
   palavras: z.array(palavra).optional(),
-});
+}));
 export type Cena = z.infer<typeof cena>;
 
 export const roteiro = z.object({

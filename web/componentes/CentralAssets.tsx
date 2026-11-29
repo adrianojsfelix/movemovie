@@ -1,7 +1,6 @@
 import React, {useState} from 'react';
 import type {Asset, Roteiro} from '../../src/schema/roteiro';
 import {linkPexels, montarPromptImagem} from '../../src/brand/prompts';
-import {referenciaEstilo} from '../../src/brand/theme';
 import {copiar, urlArquivo} from '../api';
 import {assetsDoVisual, ehVideo} from '../../src/assets';
 import {Modal} from './Modal';
@@ -133,15 +132,7 @@ export const AcoesManuais: React.FC<{asset: Asset; modo: 'ilustrado' | 'document
           <a className="btn pequeno" href="https://gemini.google.com/app" target="_blank" rel="noreferrer" style={{textDecoration: 'none'}}>
             Abrir Gemini ↗
           </a>
-          {modo === 'ilustrado' ? (
-            <a className="btn pequeno" href={`/arquivos/${referenciaEstilo}`} download="referencia-estilo-engrenagem.png" style={{textDecoration: 'none'}}>
-              ⬇ Referência de estilo
-            </a>
-          ) : null}
         </div>
-        {modo === 'ilustrado' ? (
-          <p className="dica" style={{margin: '6px 0 0'}}>No Gemini, anexe a referência de estilo junto com o prompt para manter o traço do mascote.</p>
-        ) : null}
       </>
     );
   }
