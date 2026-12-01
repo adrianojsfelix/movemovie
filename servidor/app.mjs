@@ -315,6 +315,13 @@ export async function iniciar({porta = Number(process.env.PORTA || 3333), web} =
 
   // ───────────── Arquivos ─────────────
   // Assets e narração de cada projeto (usados pelo player de pré-visualização)
+  // O render (navegador interno do Remotion, em outra porta local) lê os arquivos daqui.
+  // Só origens do próprio computador; sites da internet continuam bloqueados.
+  app.use('/arquivos', (req, res, next) => {
+    const origem = req.get('origin');
+    if (origem && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origem)) res.set('Access-Control-Allow-Origin', origem);
+    next();
+  });
   app.use('/arquivos', express.static(PROJETOS, {dotfiles: 'deny', fallthrough: false}));
   app.use('/saida', express.static(SAIDA, {fallthrough: false}));
 
@@ -341,6 +348,8 @@ export async function iniciar({porta = Number(process.env.PORTA || 3333), web} =
   return new Promise((resolver, rejeitar) => {
     const srv = app.listen(porta, '127.0.0.1', () => {
       const real = srv.address().port;
+      // O render busca os arquivos dos projetos aqui, por HTTP (ver nucleo/render.mjs)
+      process.env.ENGRENAGEM_URL_ARQUIVOS = `http://127.0.0.1:${real}/arquivos`;
       resolver({porta: real, fechar: () => new Promise((r) => srv.close(() => r()))});
     });
     srv.on('error', rejeitar);

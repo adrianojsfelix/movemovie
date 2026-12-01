@@ -19,7 +19,9 @@ export const Root: React.FC = () => (
     durationInFrames={300}
     defaultProps={{projeto: 'exemplo'} as VideoProps}
     calculateMetadata={async ({props}: {props: VideoProps}) => {
-      const resp = await fetch(staticFile(`${props.projeto}/roteiro.json`));
+      // No servidor da plataforma, os arquivos vêm por HTTP (sem copiar a pasta de projetos)
+      const url = props.baseArquivos ? `${props.baseArquivos}/${props.projeto}/roteiro.json` : staticFile(`${props.projeto}/roteiro.json`);
+      const resp = await fetch(url);
       if (!resp.ok) throw new Error(`Não achei projetos/${props.projeto}/roteiro.json`);
       const roteiro = schemaRoteiro.parse(await resp.json());
       const {totalFrames} = temporizar(roteiro, video.fps);

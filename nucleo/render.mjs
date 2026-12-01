@@ -1,5 +1,6 @@
 /** Render do vídeo final (MP4) e de quadros do storyboard, com o Remotion. */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {bundle} from '@remotion/bundler';
 import {renderMedia, renderStill, selectComposition} from '@remotion/renderer';
@@ -7,19 +8,36 @@ import {RAIZ, PROJETOS, navegador} from './comum.mjs';
 
 export const SAIDA = process.env.ENGRENAGEM_SAIDA || path.join(RAIZ, 'out');
 
-let pacote = null;
-/** Empacota o projeto Remotion uma vez (reaproveitado entre renders). */
-async function empacotar() {
-  pacote ??= bundle({entryPoint: path.join(RAIZ, 'src/index.ts'), publicDir: PROJETOS}).catch((e) => {
-    pacote = null;
-    throw e;
-  });
-  return pacote;
+const pacotes = new Map();
+/**
+ * Empacota o projeto Remotion (reaproveitado entre renders).
+ * Dentro do servidor da plataforma, os arquivos dos projetos são lidos por HTTP
+ * (ENGRENAGEM_URL_ARQUIVOS) e a pasta pública fica vazia: nada é copiado e o render
+ * sempre enxerga a versão mais recente de cada arquivo.
+ */
+async function empacotar(publicDir) {
+  if (!pacotes.has(publicDir)) {
+    pacotes.set(
+      publicDir,
+      bundle({entryPoint: path.join(RAIZ, 'src/index.ts'), publicDir}).catch((e) => {
+        pacotes.delete(publicDir);
+        throw e;
+      }),
+    );
+  }
+  return pacotes.get(publicDir);
 }
 
 async function preparar(projeto) {
-  const serveUrl = await empacotar();
-  const opcoes = {serveUrl, id: 'Video', inputProps: {projeto}, browserExecutable: navegador()};
+  const baseArquivos = process.env.ENGRENAGEM_URL_ARQUIVOS;
+  let publicDir = PROJETOS;
+  if (baseArquivos) {
+    publicDir = path.join(os.tmpdir(), 'engrenagem-public-vazio');
+    fs.mkdirSync(publicDir, {recursive: true});
+  }
+  const serveUrl = await empacotar(publicDir);
+  const inputProps = baseArquivos ? {projeto, baseArquivos} : {projeto};
+  const opcoes = {serveUrl, id: 'Video', inputProps, browserExecutable: navegador()};
   const composition = await selectComposition(opcoes);
   return {opcoes, composition};
 }

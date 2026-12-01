@@ -40,7 +40,7 @@ cp .env.example .env   # preencha as chaves
 
 Baixe em **Releases** do repositório (`app-v<versão>`):
 
-- `Engrenagem Studio-<versão>-x64-nsis.exe`: instalador (cria atalho na área de trabalho).
+- `Engrenagem Studio-<versão>-instalador.exe`: instalador (cria atalho na área de trabalho).
 - `Engrenagem Studio-<versão>-portatil.exe`: roda sem instalar.
 
 Os seus projetos, vídeos e o `.env` com as chaves ficam em **Documentos\Engrenagem Studio**
