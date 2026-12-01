@@ -6,3 +6,5 @@ projetos/*/narracao.*
 projetos/*/transcricao.json
 projetos/_lixeira/
 projetos/*/.narracao-transcricao.mp3
+dist/
+dist-servidor/

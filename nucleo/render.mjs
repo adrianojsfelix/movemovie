@@ -5,7 +5,7 @@ import {bundle} from '@remotion/bundler';
 import {renderMedia, renderStill, selectComposition} from '@remotion/renderer';
 import {RAIZ, PROJETOS, navegador} from './comum.mjs';
 
-export const SAIDA = path.join(RAIZ, 'out');
+export const SAIDA = process.env.ENGRENAGEM_SAIDA || path.join(RAIZ, 'out');
 
 let pacote = null;
 /** Empacota o projeto Remotion uma vez (reaproveitado entre renders). */

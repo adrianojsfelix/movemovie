@@ -1,0 +1,70 @@
+name: App Windows
+
+# Gera o Engrenagem Studio para Windows (instalador + versão portátil) numa máquina Windows
+# do GitHub e publica numa Release "app-v<versão>" (pré-lançamento) para download.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/amazing-carson-3rqzj6]
+    paths:
+      - 'src/**'
+      - 'web/**'
+      - 'servidor/**'
+      - 'nucleo/**'
+      - 'electron/**'
+      - 'build/**'
+      - 'projetos/_sons/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/app-windows.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: app-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Compilar interface e servidor
+        run: npm run empacotar
+
+      - name: Gerar instalador e versão portátil
+        run: npx electron-builder --win nsis portable --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Guardar como artefato
+        uses: actions/upload-artifact@v4
+        with:
+          name: engrenagem-studio-windows
+          path: dist/*.exe
+          retention-days: 30
+
+      - name: Publicar na Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSAO=$(node -p "require('./package.json').version")
+          TAG="app-v${VERSAO}"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --target "$GITHUB_SHA" \
+              --title "Engrenagem Studio ${VERSAO} (Windows)" \
+              --notes "Baixe o **Setup** (instalador) ou a versão **portátil** (roda sem instalar). Gerado automaticamente a partir de ${GITHUB_SHA::7}."
+          fi
+          gh release upload "$TAG" dist/*.exe --clobber

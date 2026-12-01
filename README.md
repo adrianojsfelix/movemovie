@@ -36,6 +36,21 @@ cp .env.example .env   # preencha as chaves
 | `PEXELS_API_KEY` | fotos/vídeos reais gratuitos | https://www.pexels.com/api/ |
 | `GROQ_API_KEY` (ou `OPENAI_API_KEY`) | transcrever sua narração com tempo por palavra | https://console.groq.com/keys |
 
+## App para Windows
+
+Baixe em **Releases** do repositório (`app-v<versão>`):
+
+- `Engrenagem Studio-<versão>-x64-nsis.exe`: instalador (cria atalho na área de trabalho).
+- `Engrenagem Studio-<versão>-portatil.exe`: roda sem instalar.
+
+Os seus projetos, vídeos e o `.env` com as chaves ficam em **Documentos\Engrenagem Studio**
+(menu **Arquivo** abre cada pasta). Na primeira abertura o app copia os projetos de exemplo e os sons.
+O primeiro render baixa uma vez o navegador que o Remotion usa (precisa de internet).
+
+O instalador é gerado automaticamente pelo GitHub Actions (`.github/workflows/app-windows.yml`) a cada
+mudança no código. Para gerar localmente num Windows: `npm ci` e `npm run dist:win` (saída em `dist/`).
+Para testar o app desktop sem empacotar: `npm run desktop`.
+
 ## A plataforma (interface web)
 
 ```bash
@@ -48,8 +63,12 @@ npm run app        # abre em http://localhost:3333
 - **Peça ao Claude:** barra abaixo do player ("deixa o gancho mais forte", "divide a cena c04").
 - **Assets:** gerar/refazer cada imagem no Gemini, buscar no Pexels ou enviar seu arquivo.
 - **Narração:** teleprompter que grava no navegador; ao enviar, as cenas se ajustam à sua voz.
-- **Render** (rascunho 540p ou final 1080p) e **Publicar** (títulos, descrição com capítulos,
-  fontes, créditos e tags prontos para copiar).
+- **Linha do tempo de editor:** zoom (Ctrl+rolagem), agulha arrastável, arrastar blocos para
+  reordenar, aparar a duração pela borda (ou mover o corte, depois de sincronizar), forma de onda.
+- **Transições** por cena (fade, deslizar, zoom, desfoque), **música de fundo** que abaixa sozinha
+  quando você fala, **biblioteca de mídia** e **atalhos** (S divide na agulha, J/K/L, setas, ? lista tudo).
+- **Render** (rascunho 540p ou final 1080p), **quadro em PNG** para a thumbnail e **Publicar**
+  (títulos, descrição com capítulos, fontes, créditos e tags prontos para copiar).
 
 O servidor roda só no seu computador (127.0.0.1) e usa as chaves do seu `.env`.
 

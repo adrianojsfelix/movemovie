@@ -352,7 +352,8 @@ textarea {
 }
 .painel-corpo {
   flex: 1;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding: 12px 14px;
 }
 .lista-cenas {

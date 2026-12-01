@@ -13,7 +13,12 @@ O usuário fala português; responda em PT-BR.
   cada som toca em `src/sons.ts`. Editor tem desfazer/refazer (Ctrl+Z / Ctrl+Shift+Z) em `web/componentes/Editor.tsx`.
 - Novo tipo de visual = adicionar no schema + criar template + incluir no switch de `src/Video.tsx`
   + documentar na tabela da skill `roteiro`.
-- Plataforma web: `npm run app` (servidor em `servidor/`, interface em `web/`, lógica em `nucleo/`).
+- Plataforma web: `npm run app` (servidor em `servidor/app.mjs` com `iniciar()`, interface em `web/`,
+  lógica em `nucleo/`). App desktop: Electron em `electron/` (servidor num processo filho com
+  ELECTRON_RUN_AS_NODE; dados em Documentos\Engrenagem Studio via ENGRENAGEM_PROJETOS/SAIDA/ENV).
+  `npm run empacotar` compila a interface e o servidor (sem TS em runtime); o instalador de Windows sai
+  do workflow `.github/workflows/app-windows.yml` (Release `app-v<versão>`). Suba `version` no
+  package.json para gerar uma Release nova.
   O Claude na plataforma usa a skill `roteiro` + o schema como prompt de sistema (`nucleo/claude.mjs`).
 - Depois de mudar código: `npm run verificar` (sintaxe + tipos) e `npm run still -- exemplo` (olhe as
   imagens geradas). Se mexeu no servidor, suba `npm run app` e abra a interface antes de enviar.

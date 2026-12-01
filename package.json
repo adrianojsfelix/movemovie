@@ -1,6 +1,6 @@
 {
   "name": "engrenagem-studio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Estúdio de produção de vídeos do canal Engrenagem: roteiro estruturado → assets → narração → montagem automática com Remotion.",
   "type": "module",
@@ -14,31 +14,86 @@
     "sincronizar": "node --no-warnings scripts/sincronizar.mjs",
     "validar": "node --no-warnings scripts/validar.mjs",
     "typecheck": "tsc --noEmit",
-    "verificar": "node --no-warnings scripts/verificar.mjs"
+    "verificar": "node --no-warnings scripts/verificar.mjs",
+    "empacotar": "node --no-warnings scripts/empacotar.mjs",
+    "desktop": "npm run empacotar && electron .",
+    "dist:win": "npm run empacotar && electron-builder --win nsis portable --publish never",
+    "dist:linux": "npm run empacotar && electron-builder --linux dir --publish never"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.8.0",
     "@fontsource/archivo": "5.1.0",
     "@fontsource/bebas-neue": "5.1.0",
     "@remotion/bundler": "4.0.541",
-    "@remotion/cli": "4.0.541",
-    "@remotion/player": "4.0.541",
     "@remotion/renderer": "4.0.541",
-    "@vitejs/plugin-react": "4.3.4",
     "express": "4.21.2",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "remotion": "4.0.541",
-    "vite": "5.4.11",
     "zod": "3.25.76"
   },
   "devDependencies": {
+    "@remotion/cli": "4.0.541",
+    "@remotion/player": "4.0.541",
     "@types/express": "4.17.21",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
-    "typescript": "5.6.3"
+    "@vitejs/plugin-react": "4.3.4",
+    "electron": "45.3.3",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.28.1",
+    "typescript": "5.6.3",
+    "vite": "5.4.11"
   },
   "engines": {
     "node": ">=22.18"
+  },
+  "main": "electron/main.mjs",
+  "author": "Engrenagem",
+  "build": {
+    "appId": "br.engrenagem.studio",
+    "productName": "Engrenagem Studio",
+    "directories": {
+      "output": "dist"
+    },
+    "asar": false,
+    "files": [
+      "electron/**",
+      "dist-servidor/**",
+      "out/web/**",
+      "src/**",
+      ".claude/skills/**",
+      "projetos/**",
+      "!projetos/_lixeira/**",
+      "!projetos/*/narracao.*",
+      "!projetos/*/transcricao.json",
+      "build/icon.png",
+      ".env.example",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "${productName}-${version}-${arch}-${target}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Engrenagem Studio"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portatil.${ext}"
+    },
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "icon": "build/icon.png"
+    }
   }
 }

@@ -4,11 +4,12 @@ import {fileURLToPath} from 'node:url';
 import {assetsDoVisual} from '../src/assets.ts';
 
 export const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const PROJETOS = path.join(RAIZ, 'projetos');
+/** Onde ficam os projetos. No app desktop: Documentos\Engrenagem Studio\projetos. */
+export const PROJETOS = process.env.ENGRENAGEM_PROJETOS || path.join(RAIZ, 'projetos');
 
-/** Lê o .env da raiz (sem dependências externas). */
+/** Lê o .env (da raiz, ou da pasta de dados do app desktop) sem dependências externas. */
 export function carregarEnv() {
-  const arq = path.join(RAIZ, '.env');
+  const arq = process.env.ENGRENAGEM_ENV || path.join(RAIZ, '.env');
   if (!fs.existsSync(arq)) return;
   for (const linha of fs.readFileSync(arq, 'utf8').split('\n')) {
     const m = linha.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
