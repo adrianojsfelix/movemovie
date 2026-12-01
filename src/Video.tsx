@@ -18,6 +18,7 @@ import {Comparacao} from './templates/Comparacao';
 import {TituloCapitulo} from './templates/TituloCapitulo';
 import {EntradaTransicao, FRAMES_TRANSICAO} from './components/Transicao';
 import {curvaMusica} from './musica';
+import {ErroCena} from './components/ErroCena';
 
 export type VideoProps = {
   projeto: string;
@@ -79,14 +80,14 @@ export const Video: React.FC<VideoProps> = ({projeto, roteiro, baseArquivos}) =>
       <AbsoluteFill style={{backgroundColor: cores.noite}}>
         {cenas.map((cena, i) => {
           const conteudo = (
-            <>
+            <ErroCena id={cena.id}>
               <Visual cena={cena} />
               {cena.texto_tela && cena.visual.tipo !== 'lettering' ? <TextoTela texto={cena.texto_tela} modo={cena.modo} saidaEm={cena.duracaoFrames - FRAMES_SAIDA} /> : null}
               {cena.legenda && cena.visual.tipo !== 'card_manchete' && cena.visual.tipo !== 'titulo_capitulo' ? (
                 <Legenda palavras={cena.palavrasRel} modo={cena.modo} />
               ) : null}
               <BarraCapitulosRelativa segmentos={segmentos} offset={cena.inicioFrame} escuro={cena.modo === 'documental'} />
-            </>
+            </ErroCena>
           );
           const tipo = cena.transicao ?? roteiro.transicao_padrao ?? 'corte';
           // Com transição, a cena começa alguns frames antes do corte, por cima da anterior,
@@ -94,13 +95,13 @@ export const Video: React.FC<VideoProps> = ({projeto, roteiro, baseArquivos}) =>
           const T = tipo !== 'corte' && i > 0 ? Math.min(FRAMES_TRANSICAO, cenas[i - 1].duracaoFrames - 1) : 0;
           if (!T) {
             return (
-              <Sequence key={cena.id} from={cena.inicioFrame} durationInFrames={cena.duracaoFrames} name={`${cena.id} · ${cena.visual.tipo}`}>
+              <Sequence key={cena.id} from={cena.inicioFrame} durationInFrames={cena.duracaoFrames} name={`${cena.id} · ${cena.visual.tipo}`} premountFor={45}>
                 {conteudo}
               </Sequence>
             );
           }
           return (
-            <Sequence key={cena.id} from={cena.inicioFrame - T} durationInFrames={cena.duracaoFrames + T} name={`${cena.id} · ${cena.visual.tipo} (${tipo})`}>
+            <Sequence key={cena.id} from={cena.inicioFrame - T} durationInFrames={cena.duracaoFrames + T} name={`${cena.id} · ${cena.visual.tipo} (${tipo})`} premountFor={45}>
               <EntradaTransicao tipo={tipo}>
                 <Freeze frame={T} active={(f) => f < T}>
                   <Sequence from={T} durationInFrames={cena.duracaoFrames}>

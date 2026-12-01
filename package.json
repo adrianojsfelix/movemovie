@@ -1,6 +1,6 @@
 {
   "name": "engrenagem-studio",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Estúdio de produção de vídeos do canal Engrenagem: roteiro estruturado → assets → narração → montagem automática com Remotion.",
   "type": "module",

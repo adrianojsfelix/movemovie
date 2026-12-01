@@ -478,6 +478,9 @@ export const Editor: React.FC<{
               controls
               clickToPlay
               spaceKeyToPlayOrPause
+              // Efeitos sonoros podem tocar vários ao mesmo tempo (narração + música + whoosh + pops):
+              // o padrão do Remotion (5) quebrava o player no meio do vídeo
+              numberOfSharedAudioTags={32}
               style={{width: '100%', height: '100%'}}
               acknowledgeRemotionLicense
             />

@@ -1,4 +1,4 @@
-import React, {createContext, useContext} from 'react';
+import React, {createContext, useContext, useState} from 'react';
 import {AbsoluteFill, Img, OffthreadVideo, staticFile} from 'remotion';
 import type {Asset} from '../schema/roteiro';
 import {cores, fontes} from '../brand/theme';
@@ -28,14 +28,46 @@ export const MidiaAsset: React.FC<{asset: Asset; style?: React.CSSProperties; mo
   modo,
 }) => {
   const ctx = useProjeto();
+  const [erro, setErro] = useState<string | null>(null);
+  if (asset.arquivo && erro) return <AvisoMidia arquivo={asset.arquivo} erro={erro} style={style} />;
   if (asset.arquivo) {
     const src = urlAsset(ctx, asset.arquivo);
     if (/\.(mp4|webm|mov)$/i.test(asset.arquivo)) {
-      return <OffthreadVideo src={src} muted style={{...style, objectFit: 'cover'}} />;
+      return <OffthreadVideo src={src} muted style={{...style, objectFit: 'cover'}} onError={(e) => setErro(e.message || 'formato não suportado')} />;
     }
-    return <Img src={src} style={style} />;
+    return <Img src={src} style={style} onError={() => setErro('imagem não encontrada ou corrompida')} />;
   }
   return <Placeholder asset={asset} style={style} modo={modo} />;
+};
+
+/** Mídia que não carregou: em vez de tela preta, diz qual arquivo e o que fazer. */
+const AvisoMidia: React.FC<{arquivo: string; erro: string; style?: React.CSSProperties}> = ({arquivo, erro, style}) => {
+  const video = /\.(mp4|webm|mov)$/i.test(arquivo);
+  return (
+    <div
+      style={{
+        ...style,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 14,
+        padding: 60,
+        boxSizing: 'border-box',
+        background: '#2a1215',
+        border: '6px solid #e5484d',
+        color: '#ffd5d6',
+        fontFamily: fontes.texto,
+        textAlign: 'center',
+      }}
+    >
+      <div style={{fontFamily: fontes.impacto, fontSize: 60, letterSpacing: 2}}>{video ? 'VÍDEO NÃO TOCOU' : 'IMAGEM NÃO CARREGOU'}</div>
+      <div style={{fontSize: 30, opacity: 0.9}}>{arquivo}</div>
+      <div style={{fontSize: 26, opacity: 0.7, maxWidth: 1200}}>
+        {video ? 'Formato provavelmente não suportado na pré-visualização (ex.: .mov de iPhone, HEVC/H.265). Converta para MP4 (H.264) e envie de novo.' : erro}
+      </div>
+    </div>
+  );
 };
 
 const Placeholder: React.FC<{asset: Asset; style?: React.CSSProperties; modo: 'ilustrado' | 'documental'}> = ({
