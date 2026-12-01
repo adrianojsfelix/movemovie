@@ -17,6 +17,7 @@ export const Publicar: React.FC<{roteiro: Roteiro; onFechar: () => void}> = ({ro
     capitulos.length >= 3 ? `\nCapítulos\n${capitulos.map((c) => `${mmss(c.inicio)} ${c.titulo}`).join('\n')}` : '',
     m?.fontes?.length ? `\nFontes\n${m.fontes.map((f) => `• ${f.titulo}: ${f.url}`).join('\n')}` : '',
     creditos.length ? `\nImagens\n${creditos.map((c) => `• ${c}`).join('\n')}` : '',
+    roteiro.musica?.credito ? `\nMúsica\n• ${roteiro.musica.credito}` : '',
   ]
     .filter(Boolean)
     .join('\n')

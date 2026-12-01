@@ -147,7 +147,7 @@ textarea {
 /* ───────── Layout principal ───────── */
 .app {
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 240px minmax(0, 1fr);
   height: 100%;
 }
 .lateral {
@@ -258,6 +258,7 @@ textarea {
 .editor {
   display: grid;
   grid-template-rows: auto 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
   height: 100%;
@@ -476,6 +477,8 @@ textarea {
 
 /* ───────── Linha do tempo ───────── */
 .timeline {
+  min-width: 0;
+  overflow: hidden;
   background: var(--painel);
   border-top: 1px solid var(--borda);
   padding: 8px 14px 12px;
@@ -509,7 +512,57 @@ textarea {
   height: 18px;
 }
 .trilha.audio {
-  height: 22px;
+  height: 30px;
+}
+.timeline-barra {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.bloco .alca {
+  position: absolute;
+  top: 0;
+  right: -1px;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+  border-right: 3px solid transparent;
+}
+.bloco:hover .alca,
+.bloco.ativo .alca {
+  border-right-color: #ffffffaa;
+}
+.bloco.alvo {
+  box-shadow: inset 4px 0 0 var(--mostarda);
+}
+.bloco[draggable='true'] {
+  cursor: grab;
+}
+.marca-transicao {
+  position: absolute;
+  left: -6px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  background: var(--mostarda);
+  transform: rotate(45deg);
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px var(--painel);
+}
+.audio-barra.musica {
+  background: #4f9bd918;
+  border-color: #4f9bd966;
+  color: #cfe6fa;
+  cursor: pointer;
+}
+.audio-barra span {
+  position: relative;
+}
+.regua {
+  cursor: col-resize;
 }
 .bloco {
   position: absolute;
@@ -561,8 +614,9 @@ textarea {
   position: absolute;
   inset: 0;
   border-radius: 6px;
-  background: repeating-linear-gradient(90deg, #3e9c7455 0 2px, transparent 2px 5px);
+  background: #3e9c7414;
   border: 1px solid #3e9c7466;
+  overflow: hidden;
   font-size: 10px;
   padding: 3px 7px;
   color: #b6e6d0;
@@ -878,4 +932,83 @@ textarea {
   .etapa .rotulo {
     display: none;
   }
+}
+
+/* ───────── Abas do painel esquerdo e biblioteca ───────── */
+.abas {
+  display: flex;
+  border-bottom: 1px solid var(--borda);
+}
+.abas button {
+  flex: 1;
+  padding: 11px 0;
+  border: 0;
+  background: transparent;
+  color: var(--texto-3);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.abas button.ativa {
+  color: var(--texto);
+  border-bottom-color: var(--laranja);
+}
+.biblioteca {
+  flex: 1;
+  overflow: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+}
+.biblioteca.soltando {
+  outline: 2px dashed var(--laranja);
+  outline-offset: -6px;
+}
+.grade-midia {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.item-midia {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid var(--borda);
+  background: var(--fundo);
+  padding: 0;
+  cursor: pointer;
+}
+.item-midia:hover {
+  border-color: var(--laranja);
+}
+.item-midia img,
+.item-midia video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.atalhos {
+  width: 100%;
+  border-collapse: collapse;
+}
+.atalhos td {
+  padding: 7px 4px;
+  border-bottom: 1px solid var(--borda);
+}
+.atalhos td:first-child {
+  width: 42%;
+}
+kbd {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  background: var(--painel-2);
+  border: 1px solid var(--borda);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 2px 7px;
 }

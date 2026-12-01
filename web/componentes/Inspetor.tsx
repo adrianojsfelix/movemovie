@@ -1,5 +1,7 @@
 import React, {useRef} from 'react';
-import type {Asset, Cena, Efeitos, Roteiro, Visual} from '../../src/schema/roteiro';
+import {TRANSICOES, type Asset, type Cena, type Efeitos, type Roteiro, type Visual} from '../../src/schema/roteiro';
+
+const NOMES_TRANSICAO: Record<string, string> = {corte: 'Corte seco', fade: 'Fade', deslizar: 'Deslizar', zoom: 'Zoom', desfoque: 'Desfoque'};
 import {EFEITOS_FUNDO_CARD} from '../../src/components/efeitos';
 import {urlArquivo, type Config} from '../api';
 import {TIPOS_VISUAL, novoAsset, visualPadrao} from '../modelos';
@@ -101,6 +103,52 @@ export const Inspetor: React.FC<Props> = (p) => {
             />
           </label>
         </div>
+      </div>
+
+      <div className="secao">
+        <h3>Transição e duração</h3>
+        <div className="linha">
+          <label className="campo">
+            <span>Entrada desta cena</span>
+            <select value={cena.transicao ?? ''} onChange={(e) => onMudar((c) => ({...c, transicao: (e.target.value || undefined) as Cena['transicao']}))}>
+              <option value="">Padrão do vídeo ({NOMES_TRANSICAO[roteiro.transicao_padrao ?? 'corte']})</option>
+              {TRANSICOES.map((t) => (
+                <option key={t} value={t}>
+                  {NOMES_TRANSICAO[t]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="campo">
+            <span>Padrão do vídeo</span>
+            <select
+              value={roteiro.transicao_padrao ?? 'corte'}
+              onChange={(e) => p.onMudarRoteiro((r) => ({...r, transicao_padrao: e.target.value as Roteiro['transicao_padrao']}))}
+            >
+              {TRANSICOES.map((t) => (
+                <option key={t} value={t}>
+                  {NOMES_TRANSICAO[t]}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {cena.tempo ? (
+          <p className="dica" style={{marginTop: -4}}>A duração segue a sua narração. Para ajustar, arraste a borda do bloco na linha do tempo.</p>
+        ) : (
+          <label className="campo">
+            <span>Duração (segundos) · vazio = estimada pelo texto</span>
+            <input
+              type="number"
+              min={0.5}
+              max={120}
+              step={0.1}
+              value={cena.duracao ?? ''}
+              placeholder="automática"
+              onChange={(e) => onMudar((c) => ({...c, duracao: e.target.value ? Math.max(0.5, Number(e.target.value)) : undefined}))}
+            />
+          </label>
+        )}
       </div>
 
       <div className="secao">

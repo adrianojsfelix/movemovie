@@ -14,6 +14,10 @@ import {RenderModal} from './RenderModal';
 import {Publicar} from './Publicar';
 import {Modal, Progresso} from './Modal';
 import {ClaudeManual} from './ClaudeManual';
+import {BibliotecaMidia} from './BibliotecaMidia';
+import {MusicaModal} from './MusicaModal';
+import {dividirNoQuadro, moverCorte, reordenar, usarMidiaNaCena} from '../edicao';
+import {duplicarCena} from '../modelos';
 import {CentralAssets} from './CentralAssets';
 
 type EstadoSalvar = 'salvo' | 'pendente' | 'salvando' | 'invalido' | 'erro';
@@ -40,7 +44,11 @@ export const Editor: React.FC<{
   const [errosValidacao, setErrosValidacao] = useState<string[]>([]);
   const [tarefas, setTarefas] = useState<Partial<Record<Tarefa['tipo'], Tarefa>>>({});
   const [frame, setFrame] = useState(0);
-  const [modal, setModal] = useState<null | 'gravar' | 'marcar' | 'render' | 'publicar' | 'log' | 'assets'>(null);
+  const [modal, setModal] = useState<null | 'gravar' | 'marcar' | 'render' | 'publicar' | 'log' | 'assets' | 'musica' | 'atalhos'>(null);
+  const [aba, setAba] = useState<'cenas' | 'midia'>('cenas');
+  const [versaoMidia, setVersaoMidia] = useState(0);
+  /** Ações chamadas pelos atalhos de teclado (atualizadas a cada render). */
+  const acoes = useRef<Record<string, () => void>>({});
   const [manual, setManual] = useState<{titulo: string; prompt: string} | null>(
     promptInicial ? {titulo: 'Escrever o roteiro no claude.ai', prompt: promptInicial} : null,
   );
@@ -250,6 +258,41 @@ export const Editor: React.FC<{
     if (c) playerRef.current?.seekTo(c.inicioFrame + Math.min(c.duracaoFrames - 1, 20));
   };
 
+  // Atalhos de editor de vídeo (fora de campos de texto)
+  useEffect(() => {
+    const tecla = (e: KeyboardEvent) => {
+      const alvo = e.target as HTMLElement;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo.tagName) || alvo.isContentEditable) return;
+      if (document.querySelector('.fundo-modal') && e.key !== 'Escape') return;
+      const a = acoes.current;
+      const ctrl = e.ctrlKey || e.metaKey;
+      const mapa: Record<string, (() => void) | undefined> = {
+        ' ': a.tocar,
+        k: a.tocar,
+        j: a.voltar5,
+        l: a.avancar5,
+        ArrowLeft: e.shiftKey ? a.voltar1s : a.voltarQuadro,
+        ArrowRight: e.shiftKey ? a.avancar1s : a.avancarQuadro,
+        ArrowUp: a.cenaAnterior,
+        ArrowDown: a.proximaCena,
+        Home: a.inicio,
+        End: a.fim,
+        s: ctrl ? undefined : a.dividir,
+        Delete: a.apagar,
+        Backspace: a.apagar,
+        d: ctrl ? a.duplicar : undefined,
+        '?': a.atalhos,
+      };
+      const f = mapa[e.key.length === 1 ? e.key.toLowerCase() : e.key] ?? (e.key === '?' ? a.atalhos : undefined);
+      if (f) {
+        e.preventDefault();
+        f();
+      }
+    };
+    window.addEventListener('keydown', tecla);
+    return () => window.removeEventListener('keydown', tecla);
+  }, []);
+
   if (!roteiro || !tempo || !dados) return <div className="vazio">Carregando…</div>;
 
   const est = estatisticas(roteiro);
@@ -257,6 +300,54 @@ export const Editor: React.FC<{
   const tRoteiro = tarefas.roteiro?.estado === 'rodando' ? tarefas.roteiro : null;
   const tClaude = tarefas.claude?.estado === 'rodando' ? tarefas.claude : null;
   const rodando = (tipo: Tarefa['tipo']) => tarefas[tipo]?.estado === 'rodando';
+
+  const irQuadro = (f: number) => playerRef.current?.seekTo(Math.max(0, Math.min(tempo.totalFrames - 1, Math.round(f))));
+  const quadroAtual = () => playerRef.current?.getCurrentFrame() ?? frame;
+  const idxSel = roteiro.cenas.findIndex((c) => c.id === selecionada);
+  const dividir = () => {
+    const r = dividirNoQuadro(roteiro, tempo.cenas, quadroAtual());
+    if (!r) return avisar('Posicione a agulha no meio de uma fala para dividir a cena.', true);
+    atualizarRoteiro(() => r.roteiro, {agrupar: false});
+    setSelecionada(r.novaId);
+    avisar('Cena dividida na agulha.');
+  };
+  const apagarSelecionada = () => {
+    if (idxSel < 0 || roteiro.cenas.length <= 1) return;
+    const prox = roteiro.cenas[idxSel + 1] ?? roteiro.cenas[idxSel - 1];
+    atualizarRoteiro((r) => ({...r, cenas: r.cenas.filter((c) => c.id !== selecionada)}), {agrupar: false});
+    setSelecionada(prox.id);
+  };
+  const duplicarSelecionada = () => {
+    if (idxSel < 0) return;
+    const copia = duplicarCena(roteiro, roteiro.cenas[idxSel]);
+    atualizarRoteiro((r) => {
+      const cenas = [...r.cenas];
+      cenas.splice(idxSel + 1, 0, copia);
+      return {...r, cenas};
+    }, {agrupar: false});
+    setSelecionada(copia.id);
+  };
+  const usarMidia = (id: string, arquivo: string) => {
+    atualizarCena(id, (c) => usarMidiaNaCena(c, arquivo));
+    avisar(`Mídia aplicada na cena ${id}.`);
+  };
+  acoes.current = {
+    tocar: () => playerRef.current?.toggle(),
+    voltar5: () => irQuadro(quadroAtual() - 150),
+    avancar5: () => irQuadro(quadroAtual() + 150),
+    voltarQuadro: () => irQuadro(quadroAtual() - 1),
+    avancarQuadro: () => irQuadro(quadroAtual() + 1),
+    voltar1s: () => irQuadro(quadroAtual() - 30),
+    avancar1s: () => irQuadro(quadroAtual() + 30),
+    cenaAnterior: () => idxSel > 0 && irPara(roteiro.cenas[idxSel - 1].id),
+    proximaCena: () => idxSel < roteiro.cenas.length - 1 && irPara(roteiro.cenas[idxSel + 1].id),
+    inicio: () => irQuadro(0),
+    fim: () => irQuadro(tempo.totalFrames - 1),
+    dividir,
+    apagar: apagarSelecionada,
+    duplicar: duplicarSelecionada,
+    atalhos: () => setModal('atalhos'),
+  };
 
   const textoSalvar: Record<EstadoSalvar, string> = {
     salvo: 'Salvo',
@@ -300,6 +391,9 @@ export const Editor: React.FC<{
           </button>
         </div>
         <span className={`salvo ${salvar === 'invalido' || salvar === 'erro' ? 'erro' : ''}`}>{textoSalvar[salvar]}</span>
+        <button className="btn fantasma pequeno" onClick={() => setModal('atalhos')} title="Atalhos de teclado (?)" aria-label="Atalhos de teclado">
+          ⌨
+        </button>
         <div className="etapas">
           <span className="etapa" title="Duração estimada (ou real, depois de sincronizar)">
             <span className="ponto ok" />
@@ -333,6 +427,10 @@ export const Editor: React.FC<{
             <span className="rotulo">Render</span>
             {rodando('render') ? ` ${Math.round((tarefas.render?.progresso ?? 0) * 100)}%` : ''}
           </button>
+          <button className="etapa" onClick={() => setModal('musica')} title="Música de fundo">
+            <span className={`ponto ${roteiro.musica ? 'ok' : ''}`} />
+            <span className="rotulo">Música</span> {roteiro.musica ? '♫' : ''}
+          </button>
           <button className="etapa" onClick={() => setModal('publicar')}>
             <span className={`ponto ${roteiro.metadados?.titulos_youtube?.length ? 'ok' : ''}`} />
             <span className="rotulo">Publicar</span>
@@ -341,7 +439,18 @@ export const Editor: React.FC<{
       </header>
 
       <div className="meio">
-        <section className="painel" aria-label="Cenas">
+        <section className="painel" aria-label="Cenas e mídia">
+          <div className="abas">
+            <button className={aba === 'cenas' ? 'ativa' : ''} onClick={() => setAba('cenas')}>
+              Cenas
+            </button>
+            <button className={aba === 'midia' ? 'ativa' : ''} onClick={() => setAba('midia')}>
+              Mídia
+            </button>
+          </div>
+          {aba === 'midia' ? (
+            <BibliotecaMidia slug={slug} cenaSelecionada={selecionada} versao={versaoMidia} onUsar={(arq) => selecionada && usarMidia(selecionada, arq)} />
+          ) : (
           <ListaCenas
             roteiro={roteiro}
             selecionada={selecionada}
@@ -353,6 +462,7 @@ export const Editor: React.FC<{
               onApagado();
             }}
           />
+          )}
         </section>
 
         <section className="palco" aria-label="Pré-visualização">
@@ -451,6 +561,7 @@ export const Editor: React.FC<{
       </form>
 
       <Timeline
+        slug={slug}
         roteiro={roteiro}
         tempo={tempo}
         frame={frame}
@@ -458,6 +569,11 @@ export const Editor: React.FC<{
         narracao={dados.narracao}
         onSelecionar={irPara}
         onBuscar={(f) => playerRef.current?.seekTo(f)}
+        onReordenar={(de, para) => atualizarRoteiro((r) => reordenar(r, de, para), {agrupar: false})}
+        onAparar={(id, seg) => atualizarCena(id, (c) => ({...c, duracao: seg}))}
+        onMoverCorte={(i, t) => atualizarRoteiro((r) => moverCorte(r, i, t))}
+        onAbrirMusica={() => setModal('musica')}
+        onSoltarMidia={usarMidia}
       />
 
       {modal === 'gravar' || modal === 'marcar' ? (
@@ -481,6 +597,11 @@ export const Editor: React.FC<{
           est={est}
           temNarracao={Boolean(dados.narracao)}
           onIniciar={(q) => iniciar(() => api.renderizar(slug, q))}
+          onExportarQuadro={async () => {
+            await descarregar();
+            const {url} = await api.exportarQuadro(slug, quadroAtual());
+            return url;
+          }}
           onFechar={() => setModal(null)}
         />
       ) : null}
@@ -512,6 +633,47 @@ export const Editor: React.FC<{
             await carregar({historico: true});
           }}
         />
+      ) : null}
+      {modal === 'musica' ? (
+        <MusicaModal
+          slug={slug}
+          roteiro={roteiro}
+          onMudar={(m) => atualizarRoteiro(m, {agrupar: true})}
+          onEnviado={() => carregar({historico: true})}
+          onFechar={() => setModal(null)}
+        />
+      ) : null}
+      {modal === 'atalhos' ? (
+        <Modal titulo="Atalhos de teclado" onFechar={() => setModal(null)}>
+          <table className="atalhos">
+            <tbody>
+              {(
+                [
+                  ['Espaço ou K', 'Tocar / pausar'],
+                  ['J / L', 'Voltar / avançar 5 segundos'],
+                  ['← / →', 'Um quadro para trás / para frente'],
+                  ['Shift + ← / →', 'Um segundo para trás / para frente'],
+                  ['↑ / ↓', 'Cena anterior / próxima'],
+                  ['Home / End', 'Início / fim do vídeo'],
+                  ['S', 'Dividir a cena na agulha'],
+                  ['Ctrl + D', 'Duplicar a cena'],
+                  ['Delete', 'Apagar a cena'],
+                  ['Ctrl + Z', 'Desfazer'],
+                  ['Ctrl + Shift + Z / Ctrl + Y', 'Refazer'],
+                  ['Ctrl + rolagem', 'Zoom na linha do tempo'],
+                  ['?', 'Esta lista'],
+                ] as const
+              ).map(([k, d]) => (
+                <tr key={k}>
+                  <td>
+                    <kbd>{k}</kbd>
+                  </td>
+                  <td>{d}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Modal>
       ) : null}
       {modal === 'publicar' ? <Publicar roteiro={roteiro} onFechar={() => setModal(null)} /> : null}
       {modal === 'log' && tarefas.roteiro ? (

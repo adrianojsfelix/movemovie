@@ -8,9 +8,19 @@ export const RenderModal: React.FC<{
   est: {assetsTotal: number; assetsProntos: number; sincronizado: boolean};
   temNarracao: boolean;
   onIniciar: (q: 'final' | 'rascunho') => void;
+  onExportarQuadro: () => Promise<string>;
   onFechar: () => void;
-}> = ({tarefa, video, est, temNarracao, onIniciar, onFechar}) => {
+}> = ({tarefa, video, est, temNarracao, onIniciar, onExportarQuadro, onFechar}) => {
   const [qualidade, setQualidade] = useState<'final' | 'rascunho'>('rascunho');
+  const [quadro, setQuadro] = useState<{estado: 'gerando' | 'pronto' | 'erro'; url?: string; erro?: string} | null>(null);
+  const exportarQuadro = async () => {
+    setQuadro({estado: 'gerando'});
+    try {
+      setQuadro({estado: 'pronto', url: await onExportarQuadro()});
+    } catch (e) {
+      setQuadro({estado: 'erro', erro: (e as Error).message});
+    }
+  };
   const rodando = tarefa?.estado === 'rodando';
   const url = tarefa?.estado === 'concluida' && tarefa.resultado?.url ? tarefa.resultado.url : video?.url;
   const avisos = [
@@ -27,10 +37,13 @@ export const RenderModal: React.FC<{
       rodape={
         <>
           {url && !rodando ? (
-            <a className="btn" href={url} download style={{marginRight: 'auto', textDecoration: 'none'}}>
+            <a className="btn" href={url} download style={{textDecoration: 'none'}}>
               ⬇ Baixar MP4
             </a>
           ) : null}
+          <button className="btn" onClick={exportarQuadro} disabled={quadro?.estado === 'gerando'} style={{marginRight: 'auto'}} title="Salva o quadro da agulha em PNG 1920×1080, para usar de base na thumbnail">
+            {quadro?.estado === 'gerando' ? 'Gerando PNG…' : '🖼 Quadro atual em PNG'}
+          </button>
           <select className="entrada" style={{width: 220}} value={qualidade} onChange={(e) => setQualidade(e.target.value as 'final' | 'rascunho')} disabled={rodando}>
             <option value="rascunho">Rascunho (540p, rápido)</option>
             <option value="final">Final (1080p)</option>
@@ -59,6 +72,18 @@ export const RenderModal: React.FC<{
         </>
       ) : null}
       {tarefa?.estado === 'erro' ? <div className="erros">{tarefa.erro}</div> : null}
+      {quadro?.estado === 'pronto' && quadro.url ? (
+        <div className="cartao-asset" style={{marginBottom: 12, display: 'flex', gap: 12, alignItems: 'center'}}>
+          <img src={quadro.url} alt="Quadro exportado" style={{width: 220, borderRadius: 6}} />
+          <div>
+            <p className="dica" style={{marginTop: 0}}>Quadro em 1920×1080, pronto para virar base da thumbnail.</p>
+            <a className="btn pequeno" href={quadro.url} download style={{textDecoration: 'none'}}>
+              ⬇ Baixar PNG
+            </a>
+          </div>
+        </div>
+      ) : null}
+      {quadro?.estado === 'erro' ? <div className="erros">{quadro.erro}</div> : null}
       {url && !rodando ? (
         <video key={url} src={`${url}?t=${video?.data ?? Date.now()}`} controls style={{width: '100%', borderRadius: 8, background: '#000'}} />
       ) : !rodando ? (

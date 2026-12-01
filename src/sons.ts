@@ -1,4 +1,4 @@
-import type {Roteiro} from './schema/roteiro';
+import type {Roteiro, Transicao} from './schema/roteiro';
 import type {CenaTemporizada} from './tempo';
 
 /** Efeitos da biblioteca em projetos/_sons/ (gerados por scripts/gerar-sons.py). */
@@ -16,11 +16,16 @@ export const FRAMES_SAIDA = 8;
  * - elementos saindo: pop-saida (texto de impacto) e whoosh-saida (lettering saindo de cena)
  * Frames são relativos ao início da cena.
  */
-export function sonsDaCena(cena: CenaTemporizada, anterior: CenaTemporizada | undefined, proxima: CenaTemporizada | undefined): SomAgendado[] {
+export function sonsDaCena(
+  cena: CenaTemporizada,
+  anterior: CenaTemporizada | undefined,
+  proxima: CenaTemporizada | undefined,
+  transicao: Transicao = 'corte',
+): SomAgendado[] {
   if (cena.sons === 'nenhum') return [];
   const s: SomAgendado[] = [];
   const add = (som: Som, frame: number, volume = 1) => {
-    if (frame >= 0 && frame < cena.duracaoFrames) s.push({som, frame, volume});
+    if (frame >= -12 && frame < cena.duracaoFrames) s.push({som, frame, volume});
   };
   const v = cena.visual;
   const fim = cena.duracaoFrames;
@@ -33,6 +38,9 @@ export function sonsDaCena(cena: CenaTemporizada, anterior: CenaTemporizada | un
   } else if (v.tipo === 'card_manchete') {
     add('papel', 0, 0.9);
     if (v.destaque) add('marcador', 18, 0.9);
+  } else if (anterior && transicao !== 'corte') {
+    // A transição começa ~10 frames antes do corte: o sopro acompanha o movimento
+    add('whoosh', -8, transicao === 'fade' ? 0.45 : 0.7);
   } else if (trocouModo) {
     add('whoosh', 0, 0.7);
   }

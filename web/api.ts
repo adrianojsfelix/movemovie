@@ -14,6 +14,7 @@ export type Tarefa = {
 };
 export type DadosProjeto = {roteiro: Roteiro; narracao: string | null; video: {url: string; data: number} | null};
 
+export type Midia = {arquivo: string; nome: string; video: boolean; tamanho: number; data: number};
 export type ModoRoteiro = 'claude' | 'manual' | 'branco';
 
 export class ErroApi extends Error {
@@ -63,6 +64,16 @@ export const api = {
   sincronizar: (slug: string) => chamar<{tarefa: string}>(`/api/projetos/${slug}/sincronizar`, json({})),
   renderizar: (slug: string, qualidade: 'final' | 'rascunho') => chamar<{tarefa: string}>(`/api/projetos/${slug}/render`, json({qualidade})),
   tarefa: (id: string) => chamar<Tarefa>(`/api/tarefas/${id}`),
+  enviarMusica: (slug: string, arquivo: File, credito = '') =>
+    chamar<{arquivo: string}>(`/api/projetos/${slug}/musica`, {
+      method: 'POST',
+      headers: {'x-extensao': (arquivo.name.split('.').pop() ?? 'mp3').toLowerCase(), 'x-credito': encodeURIComponent(credito)},
+      body: arquivo,
+    }),
+  midia: (slug: string) => chamar<Midia[]>(`/api/projetos/${slug}/midia`),
+  enviarMidia: (slug: string, arquivo: File) =>
+    chamar<{arquivo: string}>(`/api/projetos/${slug}/midia`, {method: 'POST', headers: {'x-nome-arquivo': encodeURIComponent(arquivo.name)}, body: arquivo}),
+  exportarQuadro: (slug: string, frame: number) => chamar<{url: string}>(`/api/projetos/${slug}/quadro`, json({frame})),
 };
 
 /** Acompanha uma tarefa até terminar, chamando onAtualizar a cada mudança. */

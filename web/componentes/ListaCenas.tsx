@@ -40,7 +40,7 @@ export const ListaCenas: React.FC<{
   return (
     <>
       <div className="painel-cabeca">
-        Cenas
+        {roteiro.cenas.length} cenas
         <button className="btn fantasma pequeno perigo" onClick={onApagarProjeto} title="Mover o projeto para a lixeira">
           🗑
         </button>

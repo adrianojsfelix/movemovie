@@ -35,7 +35,7 @@ export function temporizar(roteiro: Roteiro, fps: number): {cenas: CenaTemporiza
       fim = proxima ?? cena.tempo.fim + RESPIRO;
     } else {
       inicio = cursor;
-      fim = inicio + estimarDuracao(cena);
+      fim = inicio + (cena.duracao ?? estimarDuracao(cena));
     }
     cursor = fim;
 

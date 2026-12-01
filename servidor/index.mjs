@@ -12,7 +12,7 @@ import express from 'express';
 import {RAIZ, PROJETOS, carregarEnv, lerRoteiro, salvarRoteiro, listarProjetos, slugificar} from '../nucleo/comum.mjs';
 import {assetsPendentes, gerarAsset, salvarUpload} from '../nucleo/assets.mjs';
 import {aplicarMarcas, arquivoNarracao, sincronizarProjeto, EXTENSOES_AUDIO} from '../nucleo/sincronizacao.mjs';
-import {renderizar, SAIDA} from '../nucleo/render.mjs';
+import {exportarQuadro, renderizar, SAIDA} from '../nucleo/render.mjs';
 import {gerarRoteiro, editarRoteiro, claudeConfigurado, promptManualNovo, promptManualEdicao, importarResposta} from '../nucleo/claude.mjs';
 import {roteiro as schemaRoteiro} from '../src/schema/roteiro.ts';
 import {assetsDoVisual} from '../src/assets.ts';
@@ -233,6 +233,61 @@ app.post('/api/projetos/:projeto/sincronizar', exigirProjeto, (req, res) => {
     return {resumo: `Cenas ajustadas à sua narração (${duracao.toFixed(1)} s).`};
   });
   res.json({tarefa: t.id});
+});
+
+// ───────────── Música de fundo ─────────────
+const EXT_MUSICA = /^(mp3|wav|m4a|ogg|flac|aac)$/;
+app.post('/api/projetos/:projeto/musica', exigirProjeto, express.raw({type: () => true, limit: '300mb'}), (req, res) => {
+  try {
+    const projeto = req.params.projeto;
+    const ext = (req.get('x-extensao') || 'mp3').replace(/[^a-z0-9]/gi, '').toLowerCase();
+    if (!EXT_MUSICA.test(ext)) throw new Error(`Formato .${ext} não suportado para música`);
+    const pasta = path.join(PROJETOS, projeto);
+    for (const f of fs.readdirSync(pasta)) if (/^musica\./.test(f)) fs.rmSync(path.join(pasta, f));
+    const arquivo = `musica.${ext}`;
+    fs.writeFileSync(path.join(pasta, arquivo), req.body);
+    const {arq, roteiro} = lerRoteiro(projeto);
+    roteiro.musica = {volume: 0.25, ducking: true, ...(roteiro.musica ?? {}), arquivo, credito: decodeURIComponent(req.get('x-credito') || '') || roteiro.musica?.credito};
+    salvarRoteiro(arq, roteiro);
+    res.json({arquivo});
+  } catch (e) {
+    erroJson(res, e);
+  }
+});
+
+// ───────────── Biblioteca de mídia (arquivos do projeto) ─────────────
+const EXT_MIDIA = /\.(png|jpe?g|webp|gif|mp4|webm|mov)$/i;
+app.get('/api/projetos/:projeto/midia', exigirProjeto, (req, res) => {
+  const pasta = path.join(PROJETOS, req.params.projeto, 'assets');
+  const arquivos = fs.existsSync(pasta)
+    ? fs
+        .readdirSync(pasta)
+        .filter((f) => EXT_MIDIA.test(f))
+        .map((f) => ({arquivo: `assets/${f}`, nome: f, video: /\.(mp4|webm|mov)$/i.test(f), tamanho: fs.statSync(path.join(pasta, f)).size, data: fs.statSync(path.join(pasta, f)).mtimeMs}))
+        .sort((a, b) => b.data - a.data)
+    : [];
+  res.json(arquivos);
+});
+
+app.post('/api/projetos/:projeto/midia', exigirProjeto, express.raw({type: () => true, limit: '500mb'}), (req, res) => {
+  try {
+    const nome = decodeURIComponent(req.get('x-nome-arquivo') || 'arquivo.png');
+    const base = path.basename(nome).replace(/\.[^.]+$/, '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'midia';
+    const arquivo = salvarUpload(req.params.projeto, `biblioteca-${base}-${Date.now().toString(36)}`, nome, req.body);
+    res.json({arquivo});
+  } catch (e) {
+    erroJson(res, e);
+  }
+});
+
+// ───────────── Quadro em PNG (thumbnail) ─────────────
+app.post('/api/projetos/:projeto/quadro', exigirProjeto, async (req, res, next) => {
+  try {
+    const arq = await exportarQuadro(req.params.projeto, Number(req.body?.frame ?? 0));
+    res.json({url: `/saida/${path.basename(arq)}`});
+  } catch (e) {
+    next(e);
+  }
 });
 
 // ───────────── Render ─────────────

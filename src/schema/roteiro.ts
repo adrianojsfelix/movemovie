@@ -103,6 +103,11 @@ export const visual = z.discriminatedUnion('tipo', [
 ]);
 export type Visual = z.infer<typeof visual>;
 
+/** Transição de entrada da cena (sobre o fim da cena anterior, sem mudar o tempo da narração). */
+export const TRANSICOES = ['corte', 'fade', 'deslizar', 'zoom', 'desfoque'] as const;
+export const transicao = z.enum(TRANSICOES);
+export type Transicao = z.infer<typeof transicao>;
+
 export const palavra = z.object({texto: z.string(), inicio: z.number(), fim: z.number()});
 export type Palavra = z.infer<typeof palavra>;
 
@@ -130,6 +135,10 @@ export const cena = z.preprocess(migrarCena, z.object({
   /** Texto curto de impacto na tela (2 a 4 palavras). */
   texto_tela: z.string().optional(),
   legenda: z.boolean().default(true),
+  /** Como a cena entra. Sem valor = transição padrão do roteiro. */
+  transicao: transicao.optional(),
+  /** Duração manual em segundos (antes de sincronizar com a narração; aparar na linha do tempo). */
+  duracao: z.number().min(0.5).max(120).optional(),
   /** Efeitos sonoros desta cena: 'auto' (padrão, escolhidos pelo tipo de cena) ou 'nenhum'. */
   sons: z.enum(['auto', 'nenhum']).optional(),
   /** Notas para você na hora de gravar (ênfase, pausa...). Não aparecem no vídeo. */
@@ -148,7 +157,17 @@ export const roteiro = z.object({
   gancho: z.string().optional(),
   capitulos: z.array(z.object({id: z.string(), titulo: z.string()})).default([]),
   narracao: z.object({arquivo: z.string()}).optional(),
-  musica: z.object({arquivo: z.string(), volume: z.number().min(0).max(1).default(0.12)}).optional(),
+  /** Trilha de fundo. ducking: abaixa sozinha enquanto você fala. */
+  musica: z
+    .object({
+      arquivo: z.string(),
+      volume: z.number().min(0).max(1).default(0.25),
+      ducking: z.boolean().default(true),
+      credito: z.string().optional(),
+    })
+    .optional(),
+  /** Transição usada nas cenas que não escolhem uma. */
+  transicao_padrao: transicao.optional(),
   /** Efeitos sonoros automáticos (transições, entradas e saídas de elementos). */
   sons: z.object({ativo: z.boolean().default(true), volume: z.number().min(0).max(1).default(0.4)}).optional(),
   metadados: z

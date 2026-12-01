@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {AbsoluteFill, Audio, Sequence, continueRender, delayRender} from 'remotion';
+import {AbsoluteFill, Audio, Freeze, Sequence, continueRender, delayRender} from 'remotion';
 import './brand/fonts';
 import {cores} from './brand/theme';
 import type {Roteiro} from './schema/roteiro';
@@ -16,6 +16,8 @@ import {CenaVideo} from './templates/CenaVideo';
 import {CardManchete} from './templates/CardManchete';
 import {Comparacao} from './templates/Comparacao';
 import {TituloCapitulo} from './templates/TituloCapitulo';
+import {EntradaTransicao, FRAMES_TRANSICAO} from './components/Transicao';
+import {curvaMusica} from './musica';
 
 export type VideoProps = {
   projeto: string;
@@ -58,8 +60,10 @@ const useFontes = () => {
 export const Video: React.FC<VideoProps> = ({projeto, roteiro, baseArquivos}) => {
   useFontes();
   if (!roteiro) return <AbsoluteFill style={{backgroundColor: cores.noite}} />;
-  const {cenas} = temporizar(roteiro, 30);
+  const {cenas, totalFrames} = temporizar(roteiro, 30);
   const ctx = {projeto, base: baseArquivos};
+  const musica = roteiro.musica;
+  const curva = musica ? curvaMusica(cenas, totalFrames, 30, musica.volume, musica.ducking) : null;
 
   // Segmentos da barra de capítulos
   const segmentos: SegmentoCapitulo[] = [];
@@ -73,27 +77,51 @@ export const Video: React.FC<VideoProps> = ({projeto, roteiro, baseArquivos}) =>
   return (
     <ProjetoContext.Provider value={ctx}>
       <AbsoluteFill style={{backgroundColor: cores.noite}}>
-        {cenas.map((cena, i) => (
-          <Sequence key={cena.id} from={cena.inicioFrame} durationInFrames={cena.duracaoFrames} name={`${cena.id} · ${cena.visual.tipo}`}>
-            <Visual cena={cena} />
-            {cena.texto_tela && cena.visual.tipo !== 'lettering' ? <TextoTela texto={cena.texto_tela} modo={cena.modo} saidaEm={cena.duracaoFrames - FRAMES_SAIDA} /> : null}
-            {cena.legenda && cena.visual.tipo !== 'card_manchete' && cena.visual.tipo !== 'titulo_capitulo' ? (
-              <Legenda palavras={cena.palavrasRel} modo={cena.modo} />
-            ) : null}
-            <BarraCapitulosRelativa segmentos={segmentos} offset={cena.inicioFrame} escuro={cena.modo === 'documental'} />
-          </Sequence>
-        ))}
+        {cenas.map((cena, i) => {
+          const conteudo = (
+            <>
+              <Visual cena={cena} />
+              {cena.texto_tela && cena.visual.tipo !== 'lettering' ? <TextoTela texto={cena.texto_tela} modo={cena.modo} saidaEm={cena.duracaoFrames - FRAMES_SAIDA} /> : null}
+              {cena.legenda && cena.visual.tipo !== 'card_manchete' && cena.visual.tipo !== 'titulo_capitulo' ? (
+                <Legenda palavras={cena.palavrasRel} modo={cena.modo} />
+              ) : null}
+              <BarraCapitulosRelativa segmentos={segmentos} offset={cena.inicioFrame} escuro={cena.modo === 'documental'} />
+            </>
+          );
+          const tipo = cena.transicao ?? roteiro.transicao_padrao ?? 'corte';
+          // Com transição, a cena começa alguns frames antes do corte, por cima da anterior,
+          // mostrando o primeiro quadro congelado até o corte (a narração não se move).
+          const T = tipo !== 'corte' && i > 0 ? Math.min(FRAMES_TRANSICAO, cenas[i - 1].duracaoFrames - 1) : 0;
+          if (!T) {
+            return (
+              <Sequence key={cena.id} from={cena.inicioFrame} durationInFrames={cena.duracaoFrames} name={`${cena.id} · ${cena.visual.tipo}`}>
+                {conteudo}
+              </Sequence>
+            );
+          }
+          return (
+            <Sequence key={cena.id} from={cena.inicioFrame - T} durationInFrames={cena.duracaoFrames + T} name={`${cena.id} · ${cena.visual.tipo} (${tipo})`}>
+              <EntradaTransicao tipo={tipo}>
+                <Freeze frame={T} active={(f) => f < T}>
+                  <Sequence from={T} durationInFrames={cena.duracaoFrames}>
+                    {conteudo}
+                  </Sequence>
+                </Freeze>
+              </EntradaTransicao>
+            </Sequence>
+          );
+        })}
         {sonsAtivos(roteiro)
           ? cenas.flatMap((cena, i) =>
-              sonsDaCena(cena, cenas[i - 1], cenas[i + 1]).map((som, j) => (
-                <Sequence key={`${cena.id}-som-${j}`} from={cena.inicioFrame + som.frame} durationInFrames={40} name={`♪ ${som.som}`} layout="none">
+              sonsDaCena(cena, cenas[i - 1], cenas[i + 1], cena.transicao ?? roteiro.transicao_padrao ?? 'corte').map((som, j) => (
+                <Sequence key={`${cena.id}-som-${j}`} from={Math.max(0, cena.inicioFrame + som.frame)} durationInFrames={40} name={`♪ ${som.som}`} layout="none">
                   <Audio src={urlGlobal(ctx, `_sons/${som.som}.wav`)} volume={volumeSom(roteiro, som.volume)} />
                 </Sequence>
               )),
             )
           : null}
         {roteiro.narracao ? <Audio src={urlAsset(ctx, roteiro.narracao.arquivo)} /> : null}
-        {roteiro.musica ? <Audio src={urlAsset(ctx, roteiro.musica.arquivo)} volume={roteiro.musica.volume} loop /> : null}
+        {musica && curva ? <Audio src={urlAsset(ctx, musica.arquivo)} volume={(f) => curva[Math.min(curva.length - 1, Math.max(0, f))]} loop /> : null}
       </AbsoluteFill>
     </ProjetoContext.Provider>
   );

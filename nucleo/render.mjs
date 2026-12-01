@@ -45,6 +45,16 @@ export async function renderizar(projeto, {qualidade = 'final', saida, onProgres
   return {saida, frames: composition.durationInFrames, fps: composition.fps};
 }
 
+/** Exporta um quadro do vídeo em PNG na resolução cheia (ex.: para a thumbnail). */
+export async function exportarQuadro(projeto, frame) {
+  const {opcoes, composition} = await preparar(projeto);
+  const f = Math.max(0, Math.min(composition.durationInFrames - 1, Math.round(frame)));
+  fs.mkdirSync(SAIDA, {recursive: true});
+  const arq = path.join(SAIDA, `${projeto}-quadro-${f}.png`);
+  await renderStill({...opcoes, composition, frame: f, output: arq});
+  return arq;
+}
+
 /** Uma imagem por cena (meio da cena) para revisar o storyboard. */
 export async function storyboard(projeto, {onCena = () => {}} = {}) {
   const {opcoes, composition} = await preparar(projeto);
